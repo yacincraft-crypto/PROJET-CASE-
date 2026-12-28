@@ -52,7 +52,21 @@ if (!cfg?.url || !cfg?.publishableKey) {
   $("#cc-signup-tab").onclick = () => setMode("signup");
 
   async function activateWorkspace(user, membership) {
-    window.CAFE_ACCOUNT = { userId: user.id, email: user.email, businessId: membership.business_id, role: membership.role, businessName: membership.businesses.name };
+    msg("Vérification de la licence de cet appareil…");
+    let fingerprint = localStorage.getItem("cc_device_fingerprint");
+    if (!fingerprint) {
+      fingerprint = crypto.randomUUID ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+      localStorage.setItem("cc_device_fingerprint", fingerprint);
+    }
+    const deviceType = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? "mobile" : "desktop";
+    const { data: device, error: deviceError } = await supabase.functions.invoke("register-device", {
+      body: { business_id: membership.business_id, fingerprint, device_name: (navigator.platform || "POS") + " · " + deviceType, device_type: deviceType }
+    });
+    if (deviceError || device?.error) {
+      msg("Accès refusé : " + (device?.error || deviceError.message), true);
+      return;
+    }
+    window.CAFE_ACCOUNT = { userId: user.id, email: user.email, businessId: membership.business_id, role: membership.role, businessName: membership.businesses.name, deviceId: device.device_id };
     window.CAFE_SUPABASE = supabase;
     window.dispatchEvent(new CustomEvent("cc-account-ready", { detail: window.CAFE_ACCOUNT }));
     root.remove();
