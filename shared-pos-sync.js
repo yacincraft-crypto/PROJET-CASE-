@@ -39,12 +39,34 @@ async function loadRemote() {
     status("☁ Données synchronisées");
     return;
   }
-  const { error: insertError } = await supabase.from("business_pos_state").insert({
-    business_id: activeBusiness.businessId, payload: EMPTY, updated_by: activeBusiness.userId
-  });
+  let initialPayload = EMPTY;
+  const localSnapshot = localStorage.getItem("cc_demo_data");
+  if (localSnapshot) {
+    try {
+      const parsed = JSON.parse(localSnapshot);
+      if (parsed && typeof parsed === "object" && Array.isArray(parsed.products) && Array.isArray(parsed.orders)) {
+        const importLocal = window.confirm("Un espace cloud vide a été détecté. Voulez-vous importer les données de cet appareil dans le nouvel espace café ?");
+        if (importLocal) initialPayload = parsed;
+      }
+    } catch { /* Ignore invalid local cache and start with an empty workspace. */ }
+  }
+  const { data: created, error: insertError } = await supabase.from("business_pos_state")
+    .insert({ business_id: activeBusiness.businessId, payload: initialPayload, updated_by: activeBusiness.userId })
+    .select("payload,updated_at").single();
   if (insertError && insertError.code !== "23505") throw insertError;
-  window.CC_REPLACE_POS_DATA(EMPTY);
-  localStorage.setItem("cc_demo_data", JSON.stringify(EMPTY));
+  if (insertError?.code === "23505") {
+    const { data: raced, error: reloadError } = await supabase.from("business_pos_state")
+      .select("payload,updated_at").eq("business_id", activeBusiness.businessId).maybeSingle();
+    if (reloadError || !raced?.payload) throw reloadError || new Error("Workspace was created by another device but could not be reloaded");
+    lastRemoteAt = Date.parse(raced.updated_at || "") || Date.now();
+    window.CC_REPLACE_POS_DATA(raced.payload);
+    localStorage.setItem("cc_demo_data", JSON.stringify(raced.payload));
+    status("☁ Données cloud récupérées");
+    return;
+  }
+  lastRemoteAt = Date.parse(created?.updated_at || "") || Date.now();
+  window.CC_REPLACE_POS_DATA(created?.payload || initialPayload);
+  localStorage.setItem("cc_demo_data", JSON.stringify(created?.payload || initialPayload));
   status("☁ Espace prêt · données partagées");
 }
 async function flush() {
