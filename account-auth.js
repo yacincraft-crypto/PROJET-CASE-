@@ -36,6 +36,7 @@ if (!cfg?.url || !cfg?.publishableKey) {
 } else {
   const supabase = createClient(cfg.url, cfg.publishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   let mode = "login";
+  let needsBusiness = false;
   const $ = (s) => root.querySelector(s);
   const msg = (s, error=false) => { $("#cc-message").style.color = error ? "#a13f37" : "#26714d"; $("#cc-message").textContent = s || ""; };
   function setMode(next) {
@@ -58,23 +59,11 @@ if (!cfg?.url || !cfg?.publishableKey) {
     if (error) { msg("Impossible de charger vos accès : " + error.message, true); return; }
     const active = (memberships || []).filter(m => m.businesses?.status === "active");
     if (!active.length) {
+      needsBusiness = true;
       msg("Votre compte est connecté, mais aucun café ne lui est encore attribué. Créez un espace ci-dessous ou demandez une invitation au propriétaire.", true);
       $("#cc-business-wrap").classList.remove("hidden");
       $("#cc-business").placeholder = "Nom de votre café";
       $("#cc-submit").textContent = "Créer mon espace";
-      $("#cc-auth-form").onsubmit = async (ev) => {
-        ev.preventDefault();
-        const name = $("#cc-business").value.trim();
-        const slug = name.normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50);
-        if (slug.length < 3) return msg("Choisissez un nom de café plus long.", true);
-        msg("Création de votre espace…");
-        const { error: createError } = await supabase.rpc("create_business_for_current_user", {
-          business_name: name, business_slug: slug, kind: "cafe", currency_code: "DZD"
-        });
-        if (createError) return msg("Création impossible : " + createError.message, true);
-        msg("Espace créé. Rechargement…");
-        location.reload();
-      };
       return;
     }
     if (active.length > 1) {
@@ -101,6 +90,16 @@ if (!cfg?.url || !cfg?.publishableKey) {
     const password = $("#cc-password").value;
     $("#cc-submit").disabled = true; msg("Veuillez patienter…");
     try {
+      if (needsBusiness) {
+        const name = $("#cc-business").value.trim();
+        const slug = name.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50);
+        if (slug.length < 3) throw new Error("Choisissez un nom de café plus long.");
+        const { error } = await supabase.rpc("create_business_for_current_user", {
+          business_name: name, business_slug: slug, kind: "cafe", currency_code: "DZD"
+        });
+        if (error) throw error;
+        needsBusiness = false; msg("Espace créé. Rechargement…"); location.reload(); return;
+      }
       if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({ email, password });
         if (error) throw error;
