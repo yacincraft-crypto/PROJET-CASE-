@@ -8,6 +8,7 @@ if (inlineScripts.length !== 1) {
 }
 new vm.Script(inlineScripts[0][1], { filename: 'index.html:inline-script' });
 new vm.Script(fs.readFileSync('tenant-config.js', 'utf8'), { filename: 'tenant-config.js' });
+new vm.Script(fs.readFileSync('themes/theme-manager.js', 'utf8'), { filename: 'themes/theme-manager.js' });
 JSON.parse(fs.readFileSync('tenant.config.example.json', 'utf8'));
 JSON.parse(fs.readFileSync('tenant-config.schema.json', 'utf8'));
-process.stdout.write('UI JavaScript and tenant JSON files passed syntax checks.\n');
+process.stdout.write('UI, theme manager and tenant JSON files passed syntax checks.\n');
