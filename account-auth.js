@@ -66,7 +66,7 @@ if (!cfg?.url || !cfg?.publishableKey) {
       msg("Accès refusé : " + (device?.error || deviceError.message), true);
       return;
     }
-    window.CAFE_ACCOUNT = { userId: user.id, email: user.email, businessId: membership.business_id, role: membership.role, businessName: membership.businesses.name, deviceId: device.device_id };
+    window.CAFE_ACCOUNT = { userId: user.id, email: user.email, businessId: membership.business_id, role: membership.role, businessName: membership.businesses.name, businessSettings: membership.businesses.settings || {}, currency: membership.businesses.currency || 'DZD', deviceId: device.device_id };
     window.CAFE_SUPABASE = supabase;
     window.CAFE_RECHECK_DEVICE = async () => {
       const { data: check, error: checkError } = await supabase.functions.invoke("register-device", {
@@ -98,7 +98,7 @@ if (!cfg?.url || !cfg?.publishableKey) {
     window.CAFE_PLATFORM_ADMIN = platformAdmin;
     window.CAFE_SUPABASE = supabase;
     const { data: memberships, error } = await supabase.from("business_memberships")
-      .select("business_id,role,active,businesses(id,name,status)")
+      .select("business_id,role,active,businesses(id,name,status,settings,currency)")
       .eq("user_id", user.id).eq("active", true);
     if (error) { msg("Impossible de charger vos accès : " + error.message, true); return; }
     const active = (memberships || []).filter(m => m.businesses?.status === "active");
