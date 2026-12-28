@@ -10,6 +10,7 @@ on:
       - reseller-edition-foundation
       - account-system-foundation
       - mobile-web-pwa
+      - native-auto-updates
 permissions:
   contents: read
 jobs:
@@ -27,23 +28,20 @@ jobs:
         run: node scripts/check-ui-syntax.cjs
   android:
     needs: validate
-    name: Build Android APK
+    name: Build Android APK (debug test only)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
       - name: Install dependencies
-        run: npm install
-      - name: Build Android project
+        run: npm install --no-audit --no-fund
+      - name: Build Android test APK
         run: |
           npm install @capacitor/core @capacitor/cli @capacitor/android
           mkdir -p shared
@@ -58,37 +56,34 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: cafe-comptoir-android-apk
+          name: cafe-comptoir-android-debug-test-only
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
   arch:
     needs: validate
     name: Build Arch Linux package
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
+      - uses: actions/checkout@v4
       - name: Install build tools
         run: pacman -Sy --noconfirm base-devel python zstd nodejs npm libxcrypt-compat
-      - name: Checkout
-        uses: actions/checkout@v4
       - name: Build package
         run: bash build-arch.sh
-      - name: Upload package
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: cafe-comptoir-arch
           path: release/*.pacman
+          if-no-files-found: error
   windows:
     needs: validate
     name: Build Windows EXE installer
     runs-on: windows-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Prepare application layout
@@ -107,8 +102,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build Windows installer
         run: npx electron-builder --win nsis --publish never
-      - name: Upload Windows installer
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: cafe-comptoir-windows-exe
           path: release/*.exe
