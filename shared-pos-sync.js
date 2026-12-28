@@ -44,25 +44,31 @@ async function loadRemote() {
     try { conflictPayload = JSON.parse(conflict); } catch { conflictPayload = null; localStorage.removeItem(conflictKey); }
   }
   const queued = conflictPayload ? null : (pendingKey ? localStorage.getItem(pendingKey) : null);
-  if (queued) {
-    try {
-      pendingPayload = JSON.parse(queued);
-      window.CC_REPLACE_POS_DATA(pendingPayload);
-      status("↻ Récupération des modifications hors ligne…");
-      return;
-    } catch { localStorage.removeItem(pendingKey); }
-  }
   const { data, error } = await supabase.from("business_pos_state")
     .select("payload,updated_at,version").eq("business_id", activeBusiness.businessId).maybeSingle();
   if (error) throw error;
   if (data?.payload && typeof data.payload === "object") {
     lastRemoteAt = Date.parse(data.updated_at || "") || Date.now();
     lastRemoteVersion = Number(data.version) || 1;
+    if (queued) {
+      try {
+        pendingPayload = JSON.parse(queued);
+        window.CC_REPLACE_POS_DATA(pendingPayload);
+        status("↻ Modifications hors ligne prêtes à synchroniser…");
+        return;
+      } catch { localStorage.removeItem(pendingKey); }
+    }
     window.CC_REPLACE_POS_DATA(data.payload);
     localStorage.setItem("cc_demo_data", JSON.stringify(data.payload));
     status(conflictPayload ? "⚠ Conflit de synchronisation : une copie locale a été conservée" : "☁ Données synchronisées");
     if (conflictPayload) showConflictExport();
     return;
+  }
+  if (queued) {
+    try {
+      pendingPayload = JSON.parse(queued);
+      status("↻ Récupération des modifications hors ligne…");
+    } catch { localStorage.removeItem(pendingKey); }
   }
   let initialPayload = EMPTY;
   const localSnapshot = localStorage.getItem("cc_demo_data");
