@@ -137,10 +137,10 @@ if (!cfg?.url || !cfg?.publishableKey) {
         const name = $("#cc-business").value.trim();
         const slug = name.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50);
         if (slug.length < 3) throw new Error("Choisissez un nom de café plus long.");
-        const { error } = await supabase.rpc("create_business_for_current_user", {
-          business_name: name, business_slug: slug, kind: "cafe", currency_code: "DZD"
+        const { data, error } = await supabase.functions.invoke("create-business", {
+          body: { business_name: name, slug, kind: "cafe", currency_code: "DZD" }
         });
-        if (error) throw error;
+        if (error || data?.error) throw new Error(data?.error || error.message);
         needsBusiness = false; msg("Espace créé. Rechargement…"); location.reload(); return;
       }
       if (mode === "signup") {
