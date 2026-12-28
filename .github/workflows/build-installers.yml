@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - reseller-edition-foundation
 permissions:
   contents: read
 jobs:
@@ -27,9 +28,8 @@ jobs:
       - name: Build Android project
         run: |
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          mkdir -p www
-          cp index.html www/index.html
-          cp tenant-config.js www/tenant-config.js
+          mkdir -p shared
+          cp index.html shared/index.html
           cp tenant-config.js shared/tenant-config.js
           npx cap add android
           npx cap sync android
@@ -73,6 +73,7 @@ jobs:
           New-Item -ItemType Directory -Force desktop, shared, server | Out-Null
           Copy-Item main.cjs desktop/main.cjs
           Copy-Item index.html shared/index.html
+          Copy-Item tenant-config.js shared/tenant-config.js
           Copy-Item server.py server/server.py
       - name: Install dependencies
         run: npm install --no-audit --no-fund
