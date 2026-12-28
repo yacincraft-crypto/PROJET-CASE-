@@ -14,14 +14,14 @@ The migration enables Row Level Security on all account tables. Membership-based
 
 ## Setup still required
 
-1. The connected Supabase project `bqvmditywpngqhrrfhkv` has the account schema and authenticated table grants applied.
+1. The connected Supabase project `bqvmditywpngqhrrfhkv` has the account schema, tenant POS snapshot table, realtime publication, minimized Data API grants, and hardened authorization helper functions applied.
 2. The client now loads `supabase-client-config.js` and `account-auth.js` for email/password sign-in and first-business creation.
 3. Configure the platform operator's `app_metadata.platform_role = platform_admin` from a trusted admin environment. Never set this from the client.
 4. Deploy a server-side invitation function using the Supabase server-side secret key to invite worker email addresses. Never ship that key in Windows, Android, Arch, or browser code.
 5. `business_pos_state` now stores one JSONB POS workspace per business. RLS restricts each row to active members of that business; authenticated devices can load, save and receive realtime updates for that business only.
 6. The existing POS data shape (products, orders, expenses, tables and printers) is synchronized as a single versioned workspace snapshot. The first login starts with an empty cloud workspace; existing browser demo data is not automatically migrated.
-7. Finish worker invitations, role-aware controls, reseller subscription/device enforcement, business switching, conflict-safe offline queue, backup/restore and end-to-end multi-device tests.
+7. Remaining: secure worker invitations, complete role-aware UI and server enforcement for each POS action, reseller administration, subscription/device enforcement, business switching, conflict-safe offline synchronization, backup/restore and end-to-end multi-device tests.
 
 ## Important
 
-This is still a staged foundation, not a production-ready multi-tenant POS. Authentication, first-business onboarding and tenant-scoped cloud POS snapshot synchronization are wired. Local storage remains a device cache/offline fallback. This is not yet production-ready: worker invitations, strict per-role action authorization, concurrent-edit conflict resolution, reseller administration, business switching, device enforcement, backups and end-to-end cross-device tests remain unfinished. Do not use it for live multi-café sales yet.
+This is still a staged foundation, not a production-ready multi-tenant POS. Authentication, first-business onboarding and tenant-scoped cloud POS snapshot synchronization are wired. Authorization helpers have been moved out of the exposed public schema, anonymous Data API grants have been removed, and manager permissions cannot create or promote manager accounts. Local storage remains a device cache/offline fallback. Worker invitations, strict per-role POS action authorization, concurrent-edit conflict resolution, reseller administration, business switching, device enforcement, backups and end-to-end cross-device tests remain unfinished. Do not use it for live multi-café sales yet.
