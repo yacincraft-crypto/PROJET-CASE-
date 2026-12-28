@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - reseller-edition-foundation
+      - account-system-foundation
 permissions:
   contents: read
 jobs:
@@ -44,6 +45,8 @@ jobs:
           mkdir -p shared
           cp index.html shared/index.html
           cp tenant-config.js shared/tenant-config.js
+          cp supabase-client-config.js shared/supabase-client-config.js
+          cp account-auth.js shared/account-auth.js
           cp -R themes shared/themes
           npx cap add android
           npx cap sync android
@@ -90,6 +93,8 @@ jobs:
           Copy-Item main.cjs desktop/main.cjs
           Copy-Item index.html shared/index.html
           Copy-Item tenant-config.js shared/tenant-config.js
+          Copy-Item supabase-client-config.js shared/supabase-client-config.js
+          Copy-Item account-auth.js shared/account-auth.js
           Copy-Item themes shared/themes -Recurse
           Copy-Item server.py server/server.py
       - name: Install dependencies
