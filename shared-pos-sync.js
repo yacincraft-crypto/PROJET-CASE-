@@ -1,5 +1,8 @@
 // Tenant-scoped shared POS state. RLS is enforced by Supabase on every request.
 const EMPTY = { products: [], orders: [], expenses: [], tables: [], printers: [] };
+function hasBusinessRecords(payload) {
+  return ["products", "orders", "expenses", "tables"].some(key => Array.isArray(payload?.[key]) && payload[key].length > 0);
+}
 let activeBusiness = null;
 let supabase = null;
 let timer = null;
@@ -57,6 +60,26 @@ async function loadRemote() {
         status("↻ Modifications hors ligne prêtes à synchroniser…");
         return;
       } catch { localStorage.removeItem(pendingKey); }
+    }
+    // A first-login session may have created an empty cloud row before local demo
+    // data was imported. Offer a one-time import while that row is still version 1.
+    if (lastRemoteVersion <= 1 && !hasBusinessRecords(data.payload)) {
+      const localSnapshot = localStorage.getItem("cc_demo_data");
+      if (localSnapshot) {
+        try {
+          const localPayload = JSON.parse(localSnapshot);
+          if (localPayload && typeof localPayload === "object" && hasBusinessRecords(localPayload)) {
+            const importLocal = window.confirm("Les données de cet appareil ne sont pas encore dans le cloud. Voulez-vous les importer dans votre espace café pour les retrouver sur vos autres appareils ?");
+            if (importLocal) {
+              pendingPayload = localPayload;
+              window.CC_REPLACE_POS_DATA(localPayload);
+              localStorage.setItem("cc_demo_data", JSON.stringify(localPayload));
+              status("↻ Import des données locales vers le cloud…");
+              return;
+            }
+          }
+        } catch { /* Ignore invalid local cache. */ }
+      }
     }
     window.CC_REPLACE_POS_DATA(data.payload);
     localStorage.setItem("cc_demo_data", JSON.stringify(data.payload));
