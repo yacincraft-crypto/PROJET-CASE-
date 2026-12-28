@@ -1,6 +1,9 @@
 name: Build Cafe Comptoir Installers
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - reseller-edition-foundation
   push:
     branches:
       - main
