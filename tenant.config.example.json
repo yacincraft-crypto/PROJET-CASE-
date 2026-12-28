@@ -11,11 +11,17 @@
     "logoPath": "assets/brand/logo.png",
     "primaryColor": "#245640",
     "accentColor": "#D9A441",
-    "supportEmail": ""
+    "supportEmail": "",
+    "subtitle": "Gestion & caisse",
+    "logoText": "☕"
   },
   "locale": {
     "defaultLanguage": "fr",
-    "enabledLanguages": ["fr", "ar", "en"],
+    "enabledLanguages": [
+      "fr",
+      "ar",
+      "en"
+    ],
     "currency": "DZD",
     "currencySymbol": "DA",
     "timezone": "Africa/Algiers",
@@ -24,10 +30,22 @@
   "venue": {
     "venueType": "cafe",
     "floors": [
-      { "id": "ground", "name": "Ground floor", "tables": 10 },
-      { "id": "lower", "name": "Lower floor", "tables": 20 }
+      {
+        "id": "ground",
+        "name": "Ground floor",
+        "tables": 10
+      },
+      {
+        "id": "lower",
+        "name": "Lower floor",
+        "tables": 20
+      }
     ],
-    "serviceModes": ["dine_in", "takeaway", "delivery"]
+    "serviceModes": [
+      "dine_in",
+      "takeaway",
+      "delivery"
+    ]
   },
   "features": {
     "tableService": true,
