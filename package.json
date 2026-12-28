@@ -1,6 +1,6 @@
 {
   "name": "cafe-comptoir",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "private": true,
   "description": "Café Comptoir cross-platform restaurant POS",
   "author": { "name": "Café Comptoir", "email": "yacincraft@gmail.com" },
