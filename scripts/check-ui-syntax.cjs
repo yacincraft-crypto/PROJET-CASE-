@@ -12,7 +12,7 @@ for (let i = 0; i < inlineScripts.length; i++) {
   if (isModule) {
     execFileSync(process.execPath, ['--input-type=module', '--check'], { input: source, encoding: 'utf8' });
   } else {
-    new vm.Script(source, { filename: \`index.html:inline-script-\${i + 1}\` });
+    new vm.Script(source, { filename: 'index.html:inline-script-' + (i + 1) });
   }
 }
 new vm.Script(fs.readFileSync('tenant-config.js', 'utf8'), { filename: 'tenant-config.js' });
@@ -23,4 +23,4 @@ execFileSync(process.execPath, ['--input-type=module', '--check'], { input: sync
 new vm.Script(fs.readFileSync('themes/theme-manager.js', 'utf8'), { filename: 'themes/theme-manager.js' });
 JSON.parse(fs.readFileSync('tenant.config.example.json', 'utf8'));
 JSON.parse(fs.readFileSync('tenant-config.schema.json', 'utf8'));
-process.stdout.write(\`Validated \${inlineScripts.length} inline scripts, account modules, theme manager and tenant JSON files.\\n\`);
+process.stdout.write('Validated ' + inlineScripts.length + ' inline scripts, account modules, theme manager and tenant JSON files.\n');
