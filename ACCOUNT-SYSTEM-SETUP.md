@@ -16,7 +16,14 @@ The migration enables Row Level Security on all account tables. Membership-based
 
 1. The connected Supabase project `bqvmditywpngqhrrfhkv` has the account schema, tenant POS snapshot table, realtime publication, minimized Data API grants, and hardened authorization helper functions applied.
 2. The client now loads `supabase-client-config.js` and `account-auth.js` for email/password sign-in and first-business creation.
-3. Configure the platform operator's `app_metadata.platform_role = platform_admin` from a trusted admin environment. Never set this from the client.
+3. Assign the reseller owner claim only after that owner has registered in Supabase Auth. In the Supabase SQL Editor, replace the placeholder with the exact owner login email and run:
+   ```sql
+   update auth.users
+   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
+       || jsonb_build_object('platform_role', 'platform_admin')
+   where lower(email) = lower('OWNER_LOGIN_EMAIL');
+   ```
+   Then sign out and back in so the JWT refreshes. Never set this claim from client-side user metadata.
 4. The `invite-worker` Edge Function is deployed with JWT verification. It validates the signed-in owner's/manager's membership before using the server-side Auth admin API to invite workers; the service-role key remains inside the Supabase function environment and is never shipped to clients.
 5. `business_pos_state` stores one JSONB POS workspace per business. RLS restricts rows to active members. The `business_pos_state_visible` SECURITY INVOKER view calls a private, auth.uid()-checked helper to filter reads: owners/managers receive the full workspace, kitchen receives orders only, and cashiers/waiters receive orders and tables. Base-table payload SELECT is revoked from clients. The app polls the filtered view every 2.5 seconds; it no longer relies on direct Realtime payload delivery.
 6. The existing POS data shape (products, orders, expenses, tables and printers) is synchronized as one JSONB workspace snapshot. On first setup, the app asks whether to import this device's existing local POS data. This is whole-snapshot synchronization, not conflict-safe record-level merging.
