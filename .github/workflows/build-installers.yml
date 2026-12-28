@@ -55,3 +55,30 @@ jobs:
         with:
           name: cafe-comptoir-arch
           path: release/*.pacman
+  windows:
+    name: Build Windows EXE installer
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare application layout
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force desktop, shared, server | Out-Null
+          Copy-Item main.cjs desktop/main.cjs
+          Copy-Item index.html shared/index.html
+          Copy-Item server.py server/server.py
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build Windows installer
+        run: npm run dist:windows
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: cafe-comptoir-windows-exe
+          path: release/*.exe
+          if-no-files-found: error
