@@ -51,13 +51,37 @@ if (!cfg?.url || !cfg?.publishableKey) {
   $("#cc-login-tab").onclick = () => setMode("login");
   $("#cc-signup-tab").onclick = () => setMode("signup");
 
+  async function activateWorkspace(user, membership) {
+    window.CAFE_ACCOUNT = { userId: user.id, email: user.email, businessId: membership.business_id, role: membership.role, businessName: membership.businesses.name };
+    window.CAFE_SUPABASE = supabase;
+    window.dispatchEvent(new CustomEvent("cc-account-ready", { detail: window.CAFE_ACCOUNT }));
+    root.remove();
+    const top = document.querySelector(".topright");
+    if (top && !document.getElementById("cc-account-user")) {
+      const holder = document.createElement("div"); holder.id = "cc-account-user";
+      holder.innerHTML = '<span title="Compte connecté" style="font-size:11px;color:#526257;max-width:180px;overflow:hidden;text-overflow:ellipsis"></span><button type="button">Déconnexion</button>';
+      holder.querySelector("span").textContent = membership.businesses.name + " · " + membership.role;
+      holder.querySelector("button").onclick = async () => { await supabase.auth.signOut(); location.reload(); };
+      top.appendChild(holder);
+    }
+  }
+
   async function showWorkspace(user) {
     msg("Vérification des accès…");
+    const platformAdmin = user.app_metadata?.platform_role === "platform_admin";
+    window.CAFE_PLATFORM_ADMIN = platformAdmin;
+    window.CAFE_SUPABASE = supabase;
     const { data: memberships, error } = await supabase.from("business_memberships")
       .select("business_id,role,active,businesses(id,name,status)")
       .eq("user_id", user.id).eq("active", true);
     if (error) { msg("Impossible de charger vos accès : " + error.message, true); return; }
     const active = (memberships || []).filter(m => m.businesses?.status === "active");
+    if (!active.length && platformAdmin) {
+      window.CAFE_ACCOUNT = { userId: user.id, email: user.email, role: "platform_admin", businessId: null, businessName: "Plateforme Café Comptoir" };
+      root.remove();
+      window.dispatchEvent(new CustomEvent("cc-platform-admin-ready", { detail: window.CAFE_ACCOUNT }));
+      return;
+    }
     if (!active.length) {
       needsBusiness = true;
       msg("Votre compte est connecté, mais aucun café ne lui est encore attribué. Créez un espace ci-dessous ou demandez une invitation au propriétaire.", true);
@@ -66,24 +90,27 @@ if (!cfg?.url || !cfg?.publishableKey) {
       $("#cc-submit").textContent = "Créer mon espace";
       return;
     }
-    if (active.length > 1) {
-      const choices = active.map(m => m.businesses.name + " — " + m.role).join("\\n");
-      msg("Plusieurs espaces sont associés à ce compte :\\n" + choices + "\\nLa sélection multi-établissement sera ajoutée dans la prochaine étape.", true);
+    if (active.length === 1) {
+      await activateWorkspace(user, active[0]);
       return;
     }
-    const membership = active[0];
-    window.CAFE_ACCOUNT = { userId: user.id, email: user.email, businessId: membership.business_id, role: membership.role, businessName: membership.businesses.name };
-    window.CAFE_SUPABASE = supabase;
-    window.dispatchEvent(new CustomEvent("cc-account-ready", { detail: window.CAFE_ACCOUNT }));
-    root.remove();
-    const top = document.querySelector(".topright");
-    if (top && !document.getElementById("cc-account-user")) {
-      const holder = document.createElement("div"); holder.id = "cc-account-user";
-      holder.innerHTML = '<span title="Compte connecté" style="font-size:11px;color:#526257;max-width:150px;overflow:hidden;text-overflow:ellipsis"></span><button type="button">Déconnexion</button>';
-      holder.querySelector("span").textContent = membership.businesses.name + " · " + membership.role;
-      holder.querySelector("button").onclick = async () => { await supabase.auth.signOut(); location.reload(); };
-      top.appendChild(holder);
-    }
+    const select = document.createElement("div");
+    select.innerHTML = '<label>Choisir un établissement</label><select id="cc-business-choice"></select><button id="cc-enter-business" type="button">Ouvrir cet établissement</button>';
+    const choice = select.querySelector("select");
+    active.forEach((membership, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = membership.businesses.name + " — " + membership.role;
+      choice.appendChild(option);
+    });
+    $("#cc-auth-form").classList.add("hidden");
+    root.querySelector(".switch").classList.add("hidden");
+    root.querySelector(".panel").appendChild(select);
+    select.querySelector("button").onclick = async () => {
+      const membership = active[Number(choice.value)];
+      if (membership) await activateWorkspace(user, membership);
+    };
+    msg("Plusieurs établissements sont associés à votre compte. Choisissez celui à ouvrir.");
   }
 
   $("#cc-auth-form").addEventListener("submit", async (ev) => {
