@@ -1,0 +1,26 @@
+/* Café Comptoir — Tent / warm hospitality theme. Presentation only. */
+html[data-theme="tent"] {
+  color-scheme: light;
+  --bg:#f3eadb; --panel:#fffaf1; --ink:#38291e; --muted:#877362;
+  --line:#e7d6bf; --green:#79502e; --green2:#f1e3cf;
+  --gold:#c58b3c; --red:#b84f42; --shadow:0 8px 26px #65401b12;
+}
+html[data-theme="tent"] body{background:var(--bg);color:var(--ink)}
+html[data-theme="tent"] .side{background:#39271c;color:#fff3df}
+html[data-theme="tent"] .logo{background:#d7a65e;color:#39271c}
+html[data-theme="tent"] .brand small,html[data-theme="tent"] .sidefoot{color:#d2b99b}
+html[data-theme="tent"] .nav button{color:#e9d8c3}
+html[data-theme="tent"] .nav button:hover,html[data-theme="tent"] .nav button.active{background:#62432e;color:#fff}
+html[data-theme="tent"] .top{background:#fffaf1eF;border-color:var(--line)}
+html[data-theme="tent"] .card,html[data-theme="tent"] .modal{background:var(--panel);color:var(--ink);border-color:var(--line)}
+html[data-theme="tent"] .btn,html[data-theme="tent"] .quick button,
+html[data-theme="tent"] .product,html[data-theme="tent"] .tabletile,
+html[data-theme="tent"] .field,html[data-theme="tent"] .formfield input,
+html[data-theme="tent"] .formfield select,html[data-theme="tent"] .formfield textarea{background:#fffaf1;color:var(--ink);border-color:var(--line)}
+html[data-theme="tent"] .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+html[data-theme="tent"] .btn.gold{background:var(--gold);border-color:var(--gold);color:#38291e}
+html[data-theme="tent"] .product .picon,html[data-theme="tent"] .stat-icon{background:#f1e3cf}
+html[data-theme="tent"] .tag{background:#e8f0df;color:#48613a}
+html[data-theme="tent"] .pill{background:#e8f0df;color:#48613a}
+html[data-theme="tent"] .receipt{background:#fffdf7;color:#38291e;border-color:#c9b18f}
+html[data-theme="tent"] .notice{background:#fff3d9;border-color:#ead1a1;color:#77551c}
