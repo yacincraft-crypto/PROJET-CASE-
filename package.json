@@ -1,21 +1,16 @@
 {
   "name": "cafe-comptoir",
-  "version": "3.0.0",
+  "version": "3.0.5",
   "private": true,
   "description": "Café Comptoir cross-platform restaurant POS",
-  "author": {
-    "name": "Café Comptoir",
-    "email": "yacincraft@gmail.com"
-  },
+  "author": { "name": "Café Comptoir", "email": "yacincraft@gmail.com" },
   "homepage": "https://github.com/yacincraft-crypto/PROJET-CASE-",
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
-    "dist:linux": "electron-builder --linux AppImage deb",
-    "dist:windows": "electron-builder --win nsis --publish never",
+    "dist:windows": "electron-builder --win nsis portable --publish never",
     "android:sync": "cap sync android",
     "android:open": "cap open android",
-    "dist:arch": "electron-builder --linux pacman",
     "android:build:debug": "npx cap sync android && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
@@ -30,37 +25,14 @@
   "build": {
     "appId": "dz.cafecomptoir.pos",
     "productName": "Café Comptoir",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "desktop/**/*",
-      "shared/**/*",
-      "package.json"
-    ],
-    "extraResources": [
-      {
-        "from": "server",
-        "to": "server",
-        "filter": [
-          "server.py"
-        ]
-      }
-    ],
-    "linux": {
-      "target": [
-        "AppImage",
-        "deb",
-        "pacman"
-      ],
-      "category": "Office",
-      "maintainer": "yacincraft@gmail.com"
-    },
-    "win": {
-      "target": [
-        "nsis"
-      ]
-    },
+    "directories": { "output": "release" },
+    "files": ["desktop/**/*", "shared/**/*", "package.json"],
+    "extraResources": [{
+      "from": "server",
+      "to": "server",
+      "filter": ["server.py", "CafeComptoirBackend.exe"]
+    }],
+    "win": { "target": ["nsis", "portable"] },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
