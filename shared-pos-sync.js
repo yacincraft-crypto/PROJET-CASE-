@@ -7,6 +7,7 @@ let pendingPayload = null;
 let saving = false;
 let channel = null;
 let lastRemoteAt = 0;
+let pendingKey = null;
 
 function status(message) {
   let node = document.getElementById("cc-sync-status");
@@ -19,6 +20,15 @@ function status(message) {
   node.textContent = message;
 }
 async function loadRemote() {
+  const queued = pendingKey ? localStorage.getItem(pendingKey) : null;
+  if (queued) {
+    try {
+      pendingPayload = JSON.parse(queued);
+      window.CC_REPLACE_POS_DATA(pendingPayload);
+      status("↻ Récupération des modifications hors ligne…");
+      return;
+    } catch { localStorage.removeItem(pendingKey); }
+  }
   const { data, error } = await supabase.from("business_pos_state")
     .select("payload,updated_at").eq("business_id", activeBusiness.businessId).maybeSingle();
   if (error) throw error;
@@ -51,9 +61,11 @@ async function flush() {
     }, { onConflict: "business_id" });
     if (error) throw error;
     lastRemoteAt = Date.now();
+    if (pendingKey) localStorage.removeItem(pendingKey);
     status("☁ Enregistré · synchronisé");
   } catch (error) {
     pendingPayload = payload;
+    if (pendingKey) localStorage.setItem(pendingKey, JSON.stringify(payload));
     status("⚠ Synchronisation en attente · " + (error.message || "réseau"));
   } finally {
     saving = false;
@@ -63,6 +75,7 @@ async function flush() {
 window.CC_PERSIST_POS_DATA = (data) => {
   if (!activeBusiness) return;
   pendingPayload = structuredClone(data);
+  if (pendingKey) localStorage.setItem(pendingKey, JSON.stringify(pendingPayload));
   status(navigator.onLine ? "↻ Synchronisation…" : "● Hors ligne · en attente");
   clearTimeout(timer);
   timer = setTimeout(flush, 450);
@@ -70,11 +83,13 @@ window.CC_PERSIST_POS_DATA = (data) => {
 async function start(account) {
   if (!account?.businessId || !window.CAFE_SUPABASE || activeBusiness?.businessId === account.businessId) return;
   activeBusiness = account;
+  pendingKey = "cc_pending_pos_" + account.businessId;
   supabase = window.CAFE_SUPABASE;
   status("Connexion aux données du café…");
   try {
     await loadRemote();
     if (channel) await supabase.removeChannel(channel);
+    if (pendingPayload && navigator.onLine) setTimeout(flush, 250);
     channel = supabase.channel("pos-state-" + account.businessId)
       .on("postgres_changes", {
         event: "*", schema: "public", table: "business_pos_state",
