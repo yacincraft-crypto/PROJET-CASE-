@@ -5,7 +5,7 @@ let supabase = null;
 let timer = null;
 let pendingPayload = null;
 let saving = false;
-let channel = null;
+let pollTimer = null;
 let lastRemoteAt = 0;
 let lastRemoteVersion = 0;
 let pendingKey = null;
@@ -44,7 +44,7 @@ async function loadRemote() {
     try { conflictPayload = JSON.parse(conflict); } catch { conflictPayload = null; localStorage.removeItem(conflictKey); }
   }
   const queued = conflictPayload ? null : (pendingKey ? localStorage.getItem(pendingKey) : null);
-  const { data, error } = await supabase.from("business_pos_state")
+  const { data, error } = await supabase.from("business_pos_state_visible")
     .select("payload,updated_at,version").eq("business_id", activeBusiness.businessId).maybeSingle();
   if (error) throw error;
   if (data?.payload && typeof data.payload === "object") {
@@ -83,10 +83,10 @@ async function loadRemote() {
   }
   const { data: created, error: insertError } = await supabase.from("business_pos_state")
     .insert({ business_id: activeBusiness.businessId, payload: initialPayload, updated_by: activeBusiness.userId })
-    .select("payload,updated_at,version").single();
+    .select("version,updated_at").single();
   if (insertError && insertError.code !== "23505") throw insertError;
   if (insertError?.code === "23505") {
-    const { data: raced, error: reloadError } = await supabase.from("business_pos_state")
+    const { data: raced, error: reloadError } = await supabase.from("business_pos_state_visible")
       .select("payload,updated_at,version").eq("business_id", activeBusiness.businessId).maybeSingle();
     if (reloadError || !raced?.payload) throw reloadError || new Error("Workspace was created by another device but could not be reloaded");
     lastRemoteAt = Date.parse(raced.updated_at || "") || Date.now();
@@ -101,6 +101,20 @@ async function loadRemote() {
   window.CC_REPLACE_POS_DATA(created?.payload || initialPayload);
   localStorage.setItem("cc_demo_data", JSON.stringify(created?.payload || initialPayload));
   status("☁ Espace prêt · données partagées");
+}
+async function pollRemote() {
+  if (!activeBusiness || !supabase || !navigator.onLine || pendingPayload || saving) return;
+  const { data, error } = await supabase.from("business_pos_state_visible")
+    .select("payload,version,updated_at").eq("business_id", activeBusiness.businessId).maybeSingle();
+  if (error) { status("⚠ Vérification cloud impossible · " + error.message); return; }
+  const version = Number(data?.version) || 0;
+  if (data?.payload && version > lastRemoteVersion) {
+    lastRemoteVersion = version;
+    lastRemoteAt = Date.parse(data.updated_at || "") || Date.now();
+    window.CC_REPLACE_POS_DATA(data.payload);
+    localStorage.setItem("cc_demo_data", JSON.stringify(data.payload));
+    status("☁ Mise à jour reçue");
+  }
 }
 async function flush() {
   if (saving || !pendingPayload || !activeBusiness || !navigator.onLine) return;
@@ -163,27 +177,10 @@ async function start(account) {
   status("Connexion aux données du café…");
   try {
     await loadRemote();
-    if (channel) await supabase.removeChannel(channel);
+    if (pollTimer) clearInterval(pollTimer);
     if (pendingPayload && navigator.onLine) setTimeout(flush, 250);
-    channel = supabase.channel("pos-state-" + account.businessId)
-      .on("postgres_changes", {
-        event: "*", schema: "public", table: "business_pos_state",
-        filter: "business_id=eq." + account.businessId
-      }, (event) => {
-        if (event.new?.payload && !pendingPayload && !saving) {
-          const changedAt = Date.parse(event.new.updated_at || "") || Date.now();
-          if (changedAt > lastRemoteAt + 250) {
-            lastRemoteAt = changedAt;
-            lastRemoteVersion = Number(event.new.version) || lastRemoteVersion;
-            window.CC_REPLACE_POS_DATA(event.new.payload);
-            localStorage.setItem("cc_demo_data", JSON.stringify(event.new.payload));
-            status("☁ Mise à jour reçue");
-          }
-        }
-      }).subscribe((state) => {
-        if (state === "SUBSCRIBED") status("☁ Connecté · temps réel actif");
-        else if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") status("⚠ Temps réel indisponible · reconnexion");
-      });
+    pollTimer = setInterval(pollRemote, 2500);
+    status("☁ Synchronisation cloud active");
   } catch (error) {
     status("⚠ Chargement cloud impossible : " + (error.message || "erreur"));
   }
