@@ -12,7 +12,7 @@ on:
       - mobile-web-pwa
       - native-auto-updates
 permissions:
-  contents: read
+  contents: write
 jobs:
   validate:
     name: Validate UI and tenant configuration
@@ -79,7 +79,7 @@ jobs:
           if-no-files-found: error
   windows:
     needs: validate
-    name: Build Windows EXE installer
+    name: Build and publish Windows EXE installer
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -102,8 +102,13 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build Windows installer
         run: npx electron-builder --win nsis --publish never
-      - uses: actions/upload-artifact@v4
+      - name: Publish Windows installer to GitHub Releases
+        uses: softprops/action-gh-release@v2
         with:
-          name: cafe-comptoir-windows-exe
-          path: release/*.exe
-          if-no-files-found: error
+          tag_name: windows-test-${{ github.run_number }}
+          name: Café Comptoir Windows test build ${{ github.run_number }}
+          prerelease: true
+          files: |
+            release/*.exe
+          fail_on_unmatched_files: true
+          generate_release_notes: true
