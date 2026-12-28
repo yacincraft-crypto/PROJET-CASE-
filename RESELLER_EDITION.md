@@ -8,7 +8,7 @@ Turn the current Café Comptoir prototype into a configurable point-of-sale prod
 
 This repository is **not yet a commercial multi-customer POS**. The current UI is a single-customer prototype that stores its data in browser `localStorage`. The local Python SQLite API is a separate prototype and is not yet the source of truth for the UI. The Cloudflare Worker is only a health-check foundation; no tenant database or authentication is connected. Do not sell the current build as a secure multi-device production system.
 
-The example configuration in `tenant.config.example.json` and schema in `tenant-config.schema.json` define the intended per-café settings. They are specifications only; the current application does not load them yet.
+The example configuration in `tenant.config.example.json` and schema in `tenant-config.schema.json` define the intended per-café settings. The application now loads `tenant-config.js` for default branding and locale settings, and the Settings page can save a local establishment name, logo symbol and currency override. This is a first white-label step only: the override is stored in that device's `localStorage`, is not centrally managed, and does not provide tenant isolation or secure multi-device settings.
 
 ## Commercial product model
 
@@ -82,10 +82,20 @@ A commercial release is blocked until tenant isolation tests, authentication/rol
 
 ## Next implementation sequence
 
-1. Introduce tenant configuration loading and a first-run setup screen.
+1. Complete validated tenant configuration loading, customer onboarding and a first-run setup screen.
 2. Replace browser-only persistence with a tenant-aware local API and SQLite schema.
 3. Add authentication and role permissions.
 4. Connect the local server to the Cloudflare/Supabase control plane for licensing and optional cloud sync.
 5. Add device enrollment and reseller admin portal.
 6. Add automated isolation, concurrency, offline and printer tests.
 7. Generate customer-branded signed installers and a release/update channel.
+
+## Implemented reseller-foundation slice
+
+- `tenant-config.js` is loaded by the web UI and provides the default tenant identity, brand colors, language list and currency.
+- The sidebar and document title use the configured establishment name; the brand symbol and primary/accent colors are configurable.
+- Settings can save the establishment display name, logo symbol and ISO currency code locally on the current device.
+- Arch, Android and Windows packaging now includes `tenant-config.js` beside the UI. Capacitor uses the `shared` web asset directory consistently.
+- The build workflow also runs on the `reseller-edition-foundation` branch so the installer matrix can be checked before merging.
+
+**Limitations:** these settings are not yet an owner onboarding workflow, are not synchronized between devices, and are not a tenant security boundary. The current order/menu data remains demo `localStorage` data. A logo image upload, tax/receipt editor, authenticated users, database isolation, offline LAN synchronization, and license service remain unimplemented.
