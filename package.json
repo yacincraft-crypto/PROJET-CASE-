@@ -3,6 +3,11 @@
   "version": "3.0.0",
   "private": true,
   "description": "Café Comptoir cross-platform restaurant POS",
+  "author": {
+    "name": "Café Comptoir",
+    "email": "yacincraft@gmail.com"
+  },
+  "homepage": "https://github.com/yacincraft-crypto/PROJET-CASE-",
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
@@ -45,9 +50,11 @@
     "linux": {
       "target": [
         "AppImage",
-        "deb"
+        "deb",
+        "pacman"
       ],
-      "category": "Office"
+      "category": "Office",
+      "maintainer": "yacincraft@gmail.com"
     },
     "win": {
       "target": [
