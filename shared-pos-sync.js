@@ -134,7 +134,7 @@ async function flush() {
       conflictPayload = payload;
       if (conflictKey) localStorage.setItem(conflictKey, JSON.stringify(payload));
       if (pendingKey) localStorage.removeItem(pendingKey);
-      const { data: latest, error: reloadError } = await supabase.from("business_pos_state")
+      const { data: latest, error: reloadError } = await supabase.from("business_pos_state_visible")
         .select("payload,updated_at,version").eq("business_id", activeBusiness.businessId).maybeSingle();
       if (reloadError) throw reloadError;
       if (latest?.payload) {
@@ -180,7 +180,7 @@ async function start(account) {
     if (pollTimer) clearInterval(pollTimer);
     if (pendingPayload && navigator.onLine) setTimeout(flush, 250);
     pollTimer = setInterval(pollRemote, 2500);
-    status("☁ Synchronisation cloud active");
+    status(conflictPayload ? "⚠ Copie locale en conflit conservée" : "☁ Synchronisation cloud active");
   } catch (error) {
     status("⚠ Chargement cloud impossible : " + (error.message || "erreur"));
   }
