@@ -68,6 +68,18 @@ if (!cfg?.url || !cfg?.publishableKey) {
     }
     window.CAFE_ACCOUNT = { userId: user.id, email: user.email, businessId: membership.business_id, role: membership.role, businessName: membership.businesses.name, deviceId: device.device_id };
     window.CAFE_SUPABASE = supabase;
+    window.CAFE_RECHECK_DEVICE = async () => {
+      const { data: check, error: checkError } = await supabase.functions.invoke("register-device", {
+        body: { business_id: membership.business_id, fingerprint, device_name: (navigator.platform || "POS") + " · " + deviceType, device_type: deviceType }
+      });
+      if (checkError || check?.error) {
+        alert("Cet appareil n'est plus autorisé : " + (check?.error || checkError.message));
+        await supabase.auth.signOut();
+        location.reload();
+      }
+    };
+    if (window.CAFE_DEVICE_HEARTBEAT) clearInterval(window.CAFE_DEVICE_HEARTBEAT);
+    window.CAFE_DEVICE_HEARTBEAT = setInterval(window.CAFE_RECHECK_DEVICE, 300000);
     window.dispatchEvent(new CustomEvent("cc-account-ready", { detail: window.CAFE_ACCOUNT }));
     root.remove();
     const top = document.querySelector(".topright");
