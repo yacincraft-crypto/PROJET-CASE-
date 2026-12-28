@@ -27,8 +27,10 @@ jobs:
       - name: Build Android project
         run: |
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          mkdir -p shared
-          cp index.html shared/index.html
+          mkdir -p www
+          cp index.html www/index.html
+          cp tenant-config.js www/tenant-config.js
+          cp tenant-config.js shared/tenant-config.js
           npx cap add android
           npx cap sync android
           cd android
