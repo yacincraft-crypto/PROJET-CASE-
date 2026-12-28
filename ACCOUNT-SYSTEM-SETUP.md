@@ -14,14 +14,13 @@ The migration enables Row Level Security on all account tables. Membership-based
 
 ## Setup still required
 
-1. Connect the Supabase account that contains the intended Café Comptoir project.
-2. Apply `supabase/migrations/202612280001_account_system.sql` to that project.
-3. Configure the platform operator's app_metadata from a trusted admin environment.
-4. Deploy a server-side invitation function using the Supabase service role to invite worker email addresses. Never ship the service-role key in Windows, Android, Arch, or browser code.
-5. Configure the public Supabase URL and anon/publishable key in the client build.
-6. Integrate sign-in, business selection, worker invitations and role-aware POS screens.
-7. Add tenant_id/business_id to operational tables (orders, products, tables, expenses, stock, tickets) and enable RLS before migrating real customer data.
+1. The connected Supabase project `bqvmditywpngqhrrfhkv` has the account schema and authenticated table grants applied.
+2. The client now loads `supabase-client-config.js` and `account-auth.js` for email/password sign-in and first-business creation.
+3. Configure the platform operator's `app_metadata.platform_role = platform_admin` from a trusted admin environment. Never set this from the client.
+4. Deploy a server-side invitation function using the Supabase server-side secret key to invite worker email addresses. Never ship that key in Windows, Android, Arch, or browser code.
+5. Add tenant_id/business_id to operational tables (orders, products, tables, expenses, stock, tickets) and enable RLS before migrating real customer data.
+6. Finish business switching, role-aware POS navigation, device enrollment/limits, reseller subscription controls and backup/restore.
 
 ## Important
 
-This is a secure schema foundation, not a completed production account application. The existing POS demo still stores operational data in browser localStorage. Do not use it for multiple paying businesses until the operational data migration, auth UI, invitation function, device enforcement, backups and cross-device tests are complete.
+This is still a staged foundation, not a production-ready multi-tenant POS. Authentication and initial business onboarding are wired, but operational POS data still lives in browser localStorage and is not synchronized between devices. Worker invitations, reseller administration, business switching, device enforcement, tenant-scoped operational tables, backups and cross-device tests remain unfinished. Do not use it for live multi-café sales yet.
