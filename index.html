@@ -124,10 +124,8 @@ setLanguage(currentLanguage);
 </script><script src="./supabase-client-config.js"></script><script type="module" src="./account-auth.js"></script><script type="module" src="./shared-pos-sync.js"></script>
 <script>
 (function(){
-  let updatePromptShown = false;
   function showUpdatePrompt(registration) {
-    if (updatePromptShown || document.getElementById("cc-update-banner")) return;
-    updatePromptShown = true;
+    if (document.getElementById("cc-update-banner")) return;
     const banner = document.createElement("div");
     banner.id = "cc-update-banner";
     banner.setAttribute("role","status");
@@ -147,5 +145,28 @@ setLanguage(currentLanguage);
     banner.append(message,button);
     document.body.appendChild(banner);
   }
-  
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (refreshing) return;
+      refreshing = true;
+      location.reload();
+    });
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js", { scope: "./" }).then(registration => {
+        const check = () => registration.update().catch(() => {});
+        check();
+        setInterval(check, 5 * 60 * 1000);
+        if (registration.waiting && navigator.serviceWorker.controller) showUpdatePrompt(registration);
+        registration.addEventListener("updatefound", () => {
+          const worker = registration.installing;
+          if (worker) worker.addEventListener("statechange", () => {
+            if (worker.state === "installed" && navigator.serviceWorker.controller) showUpdatePrompt(registration);
+          });
+        });
+      }).catch(error => console.warn("PWA update check failed:",error));
+    });
+  }
+})();
+</script>
 </body></html>
