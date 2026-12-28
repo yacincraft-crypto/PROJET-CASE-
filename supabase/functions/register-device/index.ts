@@ -38,6 +38,7 @@ Deno.serve(async (req: Request) => {
     if (subscription.ends_at && new Date(subscription.ends_at).getTime() < Date.now()) return reply(403, { error: "Subscription has expired" });
     const { data: existing, error: existingError } = await admin.from("business_devices").select("id,active").eq("business_id", businessId).eq("device_fingerprint", fingerprint).maybeSingle();
     if (existingError) throw existingError;
+    if (existing && !existing.active) return reply(403, { error: "This device has been disabled by the reseller." });
     const { count, error: countError } = await admin.from("business_devices").select("id", { count: "exact", head: true }).eq("business_id", businessId).eq("active", true);
     if (countError) throw countError;
     if (!existing && (count || 0) >= subscription.device_limit) return reply(403, { error: "Device limit reached. Ask your reseller to increase the plan limit." });
@@ -50,7 +51,6 @@ Deno.serve(async (req: Request) => {
       last_seen_at: new Date().toISOString()
     }, { onConflict: "business_id,device_fingerprint" }).select("id,active").single();
     if (upsertError) throw upsertError;
-    if (!device.active) return reply(403, { error: "This device has been disabled by the reseller." });
     return reply(200, { success: true, device_id: device.id, device_limit: subscription.device_limit, active_devices: (count || 0) + (existing ? 0 : 1) });
   } catch (error) {
     return reply(400, { error: error instanceof Error ? error.message : "Device registration failed" });
