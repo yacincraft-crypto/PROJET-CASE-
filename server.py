@@ -17,7 +17,7 @@ class Handler(BaseHTTPRequestHandler):
         raw=json.dumps(data, ensure_ascii=False).encode(); self.send_response(code); self.send_header('Content-Type','application/json; charset=utf-8'); self.send_header('Content-Length',str(len(raw))); self.send_header('Access-Control-Allow-Origin','*'); self.send_header('Access-Control-Allow-Headers','Content-Type'); self.send_header('Access-Control-Allow-Methods','GET,POST,OPTIONS'); self.end_headers(); self.wfile.write(raw)
     def do_OPTIONS(self): self.send_json(200, {'ok':True})
     def do_GET(self):
-        if self.path == '/health': return self.send_json(200, {'ok':True,'app':'Cafe Comptoir','version':'3.0.0','database':'sqlite','internet_required':False})
+        if self.path == '/health': return self.send_json(200, {'ok':True,'app':'Cafe Comptoir','version':'3.0.3','database':'sqlite','internet_required':False})
         if self.path.startswith('/api/v1/records'):
             from urllib.parse import urlparse,parse_qs
             q=parse_qs(urlparse(self.path).query); kind=q.get('kind',[None])[0]; since=int(q.get('since',[0])[0]); c=connect()
@@ -38,5 +38,6 @@ class Handler(BaseHTTPRequestHandler):
         except (KeyError,ValueError,TypeError,json.JSONDecodeError) as e: return self.send_json(400, {'error':str(e)})
     def log_message(self,*a): pass
 if __name__=='__main__':
-    p=argparse.ArgumentParser(); p.add_argument('--host',default='0.0.0.0'); p.add_argument('--port',type=int,default=8765); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('--host',default='0.0.0.0'); p.add_argument('--port',type=int,default=8765); p.add_argument('--db'); a=p.parse_args()
+    if a.db: DB = Path(a.db); DB.parent.mkdir(parents=True, exist_ok=True)
     print(f'Café Comptoir API listening on {a.host}:{a.port}',flush=True); ThreadingHTTPServer((a.host,a.port),Handler).serve_forever()
