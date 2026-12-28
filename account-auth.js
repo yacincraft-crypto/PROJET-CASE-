@@ -99,9 +99,9 @@ if (!cfg?.url || !cfg?.publishableKey) {
     window.CAFE_SUPABASE = supabase;
     const { data: memberships, error } = await supabase.from("business_memberships")
       .select("business_id,role,active,businesses(id,name,status,settings,currency)")
-      .eq("user_id", user.id).eq("active", true);
+      .eq("user_id", user.id);
     if (error) { msg("Impossible de charger vos accès : " + error.message, true); return; }
-    const active = (memberships || []).filter(m => m.businesses?.status === "active");
+    const active = (memberships || []).filter(m => m.active && m.businesses?.status === "active");
     if (!active.length && platformAdmin) {
       window.CAFE_ACCOUNT = { userId: user.id, email: user.email, role: "platform_admin", businessId: null, businessName: "Plateforme Café Comptoir" };
       root.remove();
