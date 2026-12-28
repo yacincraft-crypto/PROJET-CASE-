@@ -1,59 +1,12 @@
-name: Build Café Comptoir installers
+name: Build Café Comptoir Windows only
 on:
   workflow_dispatch:
   push:
     branches:
-      - main
       - fix/wine-friendly-portable
 permissions:
   contents: write
 jobs:
-  android:
-    name: Build Android APK
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - run: npm install
-      - name: Build Android project
-        run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          mkdir -p shared
-          cp index.html shared/index.html
-          npx cap add android
-          npx cap sync android
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cafe-comptoir-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-  arch:
-    name: Build Arch Linux package
-    runs-on: ubuntu-latest
-    container: archlinux:latest
-    steps:
-      - run: pacman -Sy --noconfirm base-devel python zstd nodejs npm libxcrypt-compat
-      - uses: actions/checkout@v4
-      - name: Prepare application layout
-        run: |
-          mkdir -p desktop shared server
-          cp main.cjs desktop/main.cjs
-          cp index.html shared/index.html
-          cp server.py server/server.py
-      - name: Build package
-        run: bash build-arch.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cafe-comptoir-arch
-          path: release/*.pacman
   windows:
     name: Build Windows installer and portable EXE
     runs-on: windows-latest
@@ -62,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Prepare application layout and bundle Python backend
+      - name: Prepare application and bundle Python backend
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force desktop, shared, server | Out-Null
@@ -77,37 +30,27 @@ jobs:
         run: npx electron-builder --win nsis portable --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: cafe-comptoir-windows-executables
+          name: cafe-comptoir-windows-3.0.4
           path: release/*.exe
           if-no-files-found: error
   publish:
-    name: Publish GitHub Release
-    needs: [android, arch, windows]
+    name: Publish Windows-only release
+    needs: [windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: cafe-comptoir-windows-executables
+          name: cafe-comptoir-windows-3.0.4
           path: release/windows
-      - uses: actions/download-artifact@v4
-        with:
-          name: cafe-comptoir-android-apk
-          path: release/android
-      - uses: actions/download-artifact@v4
-        with:
-          name: cafe-comptoir-arch
-          path: release/arch
-      - name: Publish release
+      - name: Publish Windows release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.0.3
-          name: Café Comptoir 3.0.3
+          tag_name: v3.0.4
+          name: Café Comptoir 3.0.4
           prerelease: true
           make_latest: false
           generate_release_notes: true
           files: |
             release/windows/*.exe
-            release/android/*.apk
-            release/arch/*.pacman
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
