@@ -73,6 +73,8 @@ if (!cfg?.url || !cfg?.publishableKey) {
     }
     const membership = active[0];
     window.CAFE_ACCOUNT = { userId: user.id, email: user.email, businessId: membership.business_id, role: membership.role, businessName: membership.businesses.name };
+    window.CAFE_SUPABASE = supabase;
+    window.dispatchEvent(new CustomEvent("cc-account-ready", { detail: window.CAFE_ACCOUNT }));
     root.remove();
     const top = document.querySelector(".topright");
     if (top && !document.getElementById("cc-account-user")) {
