@@ -2,6 +2,14 @@
 <html lang="fr" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17251f">
+<meta name="description" content="Café Comptoir — caisse, commandes, tables et cuisine.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Café Comptoir">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon.svg">
 <title>Point de Vente</title>
 <script src="./tenant-config.js"></script>
 <style>
@@ -10,6 +18,23 @@
 @media(max-width:1000px){.app{grid-template-columns:205px 1fr}.rtl .app{grid-template-columns:1fr 205px}.stats{grid-template-columns:repeat(2,1fr)}.products{grid-template-columns:repeat(3,1fr)}.tables{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:720px){.app{display:block}.side{position:fixed;z-index:5;left:-260px;top:0;bottom:0;width:245px;transition:.2s}.side.open{left:0}.top{height:60px;padding:0 14px}.mobilemenu{display:inline-flex}.content{padding:18px 13px}.heading{display:block}.heading .actions{margin-top:13px}.heading h1{font-size:22px}.stats{gap:9px}.card{padding:13px}.stat-value{font-size:21px}.cols,.orderlayout{grid-template-columns:1fr}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{padding:10px}.product .picon{height:60px}.tables{grid-template-columns:repeat(3,1fr)}.quick{grid-template-columns:repeat(3,1fr)}.formgrid{grid-template-columns:1fr}.topright .pill{display:none}}
 .rtl{direction:rtl}.rtl .app{grid-template-columns:1fr 245px}.rtl .side{grid-column:2;grid-row:1}.rtl .main{grid-column:1;grid-row:1}.rtl .nav button{text-align:right;flex-direction:row-reverse}.rtl .navlabel{text-align:right}.rtl .heading,.rtl .card,.rtl th,.rtl td,.rtl .formfield label{text-align:right}.rtl .top{direction:rtl}.rtl .topright{flex-direction:row-reverse}.rtl .barrow{direction:rtl}.rtl .totalrow{direction:rtl}.rtl .cartline{direction:rtl}.rtl .receipt{direction:rtl;text-align:right}.rtl .receipt h3,.rtl .receipt center{text-align:center}.rtl .quick button{text-align:center}@media(max-width:720px){.rtl .side{left:auto;right:-260px}.rtl .side.open{right:0;left:auto}}
+
+/* Mobile web / iPhone safe-area refinements */
+@supports(padding:max(0px)){
+  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  .top{padding-top:env(safe-area-inset-top)}
+  .side{padding-top:max(22px,env(safe-area-inset-top));padding-bottom:max(22px,env(safe-area-inset-bottom))}
+  .content{padding-bottom:max(18px,calc(18px + env(safe-area-inset-bottom)))}
+  .modalback{padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
+}
+@media(max-width:720px){
+  html{ -webkit-text-size-adjust:100%; }
+  input,select,textarea{font-size:16px!important}
+  button,.btn{min-height:40px;touch-action:manipulation}
+  .nav button{min-height:44px}
+  .tablewrap{-webkit-overflow-scrolling:touch}
+  .modal{max-height:calc(100dvh - 36px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 36px)}
+}
 </style>
 <link rel="stylesheet" href="./themes/theme-light.css">
 <link rel="stylesheet" href="./themes/theme-dark.css">
@@ -94,4 +119,24 @@ function settings(){const resetControl=window.CAFE_ACCOUNT?'':'<button class="bt
 function exportData(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download=(tenantSettings.tenant.slug||'cafe-pos')+'-data.json';a.click();URL.revokeObjectURL(u)}function resetData(){if(window.CAFE_ACCOUNT)return alert('La réinitialisation de démonstration est désactivée pour les établissements connectés.');if(confirm('Réinitialiser toutes les données de démonstration ?')){data=structuredClone(seed);cart=[];save();render()}}
 function openModal(title,html){document.getElementById('modalTitle').textContent=localizeText(title,currentLanguage);document.getElementById('modalBody').innerHTML=localizeText(html,currentLanguage);document.getElementById('modalback').classList.add('show')}function closeModal(){document.getElementById('modalback').classList.remove('show')}
 setLanguage(currentLanguage);
-</script><script src="./supabase-client-config.js"></script><script type="module" src="./account-auth.js"></script><script type="module" src="./shared-pos-sync.js"></script></body></html>
+</script><script src="./supabase-client-config.js"></script><script type="module" src="./account-auth.js"></script><script type="module" src="./shared-pos-sync.js"></script>
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+      .then(registration => {
+        registration.update().catch(() => {});
+        registration.addEventListener("updatefound", () => {
+          const worker = registration.installing;
+          if (worker) worker.addEventListener("statechange", () => {
+            if (worker.state === "installed" && navigator.serviceWorker.controller) {
+              window.dispatchEvent(new CustomEvent("cafe-comptoir-update-ready"));
+            }
+          });
+        });
+      })
+      .catch(error => console.warn("PWA service worker registration failed:", error));
+  });
+}
+</script>
+</body></html>
