@@ -1,15 +1,11 @@
-
 name: Build Cafe Comptoir Installers
-
 on:
   workflow_dispatch:
   push:
     branches:
       - main
-
 permissions:
   contents: read
-
 jobs:
   android:
     name: Build Android APK
@@ -17,24 +13,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-
       - name: Install dependencies
         run: npm install
-
       - name: Build Android project
         run: |
-         npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android
           mkdir -p shared
           cp index.html shared/index.html
           npx cap add android
@@ -42,30 +34,24 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: cafe-comptoir-android-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
   arch:
     name: Build Arch Linux package
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
       - name: Install build tools
-        run: pacman -Sy --noconfirm base-devel python zstd nodejs npm
-
+        run: pacman -Sy --noconfirm base-devel python zstd nodejs npm libxcrypt-compat
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Build package
-        run: |
-          bash build-arch.sh
-
+        run: bash build-arch.sh
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
           name: cafe-comptoir-arch
-          path: "*.pkg.tar.zst"
+          path: release/*.pacman
