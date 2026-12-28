@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - fix/wine-friendly-portable
 permissions:
   contents: read
 jobs:
@@ -56,7 +57,7 @@ jobs:
           name: cafe-comptoir-arch
           path: release/*.pacman
   windows:
-    name: Build Windows EXE installer
+    name: Build Windows installer and portable EXE
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -74,11 +75,11 @@ jobs:
           Copy-Item server.py server/server.py
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Build Windows installer
-        run: npx electron-builder --win nsis --publish never
-      - name: Upload Windows installer
+      - name: Build Windows installer and portable app
+        run: npx electron-builder --win nsis portable --publish never
+      - name: Upload Windows executables
         uses: actions/upload-artifact@v4
         with:
-          name: cafe-comptoir-windows-exe
+          name: cafe-comptoir-windows-executables
           path: release/*.exe
           if-no-files-found: error
