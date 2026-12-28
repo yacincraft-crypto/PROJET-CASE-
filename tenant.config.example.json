@@ -1,0 +1,49 @@
+{
+  "$schema": "./tenant-config.schema.json",
+  "tenant": {
+    "id": "REPLACE_WITH_SERVER_ISSUED_TENANT_ID",
+    "displayName": "My Coffee Shop",
+    "legalName": "",
+    "slug": "my-coffee-shop"
+  },
+  "branding": {
+    "productName": "Cafe POS",
+    "logoPath": "assets/brand/logo.png",
+    "primaryColor": "#245640",
+    "accentColor": "#D9A441",
+    "supportEmail": ""
+  },
+  "locale": {
+    "defaultLanguage": "fr",
+    "enabledLanguages": ["fr", "ar", "en"],
+    "currency": "DZD",
+    "currencySymbol": "DA",
+    "timezone": "Africa/Algiers",
+    "dateFormat": "DD/MM/YYYY"
+  },
+  "venue": {
+    "venueType": "cafe",
+    "floors": [
+      { "id": "ground", "name": "Ground floor", "tables": 10 },
+      { "id": "lower", "name": "Lower floor", "tables": 20 }
+    ],
+    "serviceModes": ["dine_in", "takeaway", "delivery"]
+  },
+  "features": {
+    "tableService": true,
+    "kitchenTickets": true,
+    "inventory": true,
+    "expenses": true,
+    "reports": true,
+    "customerDisplay": true,
+    "multiDevice": false,
+    "cloudSync": false
+  },
+  "licensing": {
+    "licenseId": "NOT_ISSUED",
+    "plan": "evaluation",
+    "expiresAt": null,
+    "maxDevices": 3,
+    "offlineGraceDays": 14
+  }
+}
