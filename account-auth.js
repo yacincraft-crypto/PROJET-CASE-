@@ -115,6 +115,10 @@ if (!cfg?.url || !cfg?.publishableKey) {
       window.dispatchEvent(new CustomEvent("cc-platform-admin-ready", { detail: window.CAFE_ACCOUNT }));
       return;
     }
+    if (!active.length && memberships?.length && !platformAdmin) {
+      msg("Votre établissement est suspendu ou votre accès est désactivé. Contactez le propriétaire ou le revendeur.", true);
+      return;
+    }
     if (!active.length) {
       needsBusiness = true;
       msg("Votre compte est connecté, mais aucun café ne lui est encore attribué. Créez un espace ci-dessous ou demandez une invitation au propriétaire.", true);
