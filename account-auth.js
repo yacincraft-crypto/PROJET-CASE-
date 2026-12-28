@@ -105,6 +105,13 @@ if (!cfg?.url || !cfg?.publishableKey) {
     if (!active.length && platformAdmin) {
       window.CAFE_ACCOUNT = { userId: user.id, email: user.email, role: "platform_admin", businessId: null, businessName: "Plateforme Café Comptoir" };
       root.remove();
+      const top = document.querySelector(".topright");
+      if (top && !document.getElementById("cc-account-user")) {
+        const holder = document.createElement("div"); holder.id = "cc-account-user";
+        holder.innerHTML = '<span title="Compte revendeur" style="font-size:11px;color:#526257">Administration revendeur</span><button type="button">Déconnexion</button>';
+        holder.querySelector("button").onclick = async () => { await supabase.auth.signOut(); location.reload(); };
+        top.appendChild(holder);
+      }
       window.dispatchEvent(new CustomEvent("cc-platform-admin-ready", { detail: window.CAFE_ACCOUNT }));
       return;
     }
