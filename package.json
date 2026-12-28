@@ -1,9 +1,12 @@
 {
   "name": "cafe-comptoir",
-  "version": "3.0.5",
+  "version": "3.0.6",
   "private": true,
   "description": "Café Comptoir cross-platform restaurant POS",
-  "author": { "name": "Café Comptoir", "email": "yacincraft@gmail.com" },
+  "author": {
+    "name": "Café Comptoir",
+    "email": "yacincraft@gmail.com"
+  },
   "homepage": "https://github.com/yacincraft-crypto/PROJET-CASE-",
   "main": "desktop/main.cjs",
   "scripts": {
@@ -25,14 +28,30 @@
   "build": {
     "appId": "dz.cafecomptoir.pos",
     "productName": "Café Comptoir",
-    "directories": { "output": "release" },
-    "files": ["desktop/**/*", "shared/**/*", "package.json"],
-    "extraResources": [{
-      "from": "server",
-      "to": "server",
-      "filter": ["server.py", "CafeComptoirBackend.exe"]
-    }],
-    "win": { "target": ["nsis", "portable"] },
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "desktop/**/*",
+      "shared/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "server",
+        "to": "server",
+        "filter": [
+          "server.py",
+          "CafeComptoirBackend.exe"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
