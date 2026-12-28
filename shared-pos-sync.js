@@ -7,7 +7,10 @@ let pendingPayload = null;
 let saving = false;
 let channel = null;
 let lastRemoteAt = 0;
+let lastRemoteVersion = 0;
 let pendingKey = null;
+let conflictKey = null;
+let conflictPayload = null;
 
 function status(message) {
   let node = document.getElementById("cc-sync-status");
@@ -19,8 +22,28 @@ function status(message) {
   }
   node.textContent = message;
 }
+function showConflictExport() {
+  let node = document.getElementById("cc-sync-conflict-export");
+  if (node) return;
+  node = document.createElement("button");
+  node.id = "cc-sync-conflict-export";
+  node.textContent = "Exporter ma copie locale";
+  node.style.cssText = "position:fixed;bottom:48px;right:12px;z-index:9998;padding:8px 12px;border:0;border-radius:8px;background:#a65c16;color:white;font:12px system-ui";
+  node.onclick = () => {
+    const payload = conflictPayload || (conflictKey ? JSON.parse(localStorage.getItem(conflictKey) || "null") : null);
+    if (!payload) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
+    const a = document.createElement("a"); a.href = url; a.download = "cafe-comptoir-sync-conflict.json"; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  document.body.appendChild(node);
+}
 async function loadRemote() {
-  const queued = pendingKey ? localStorage.getItem(pendingKey) : null;
+  const conflict = conflictKey ? localStorage.getItem(conflictKey) : null;
+  if (conflict) {
+    try { conflictPayload = JSON.parse(conflict); } catch { conflictPayload = null; localStorage.removeItem(conflictKey); }
+  }
+  const queued = conflictPayload ? null : (pendingKey ? localStorage.getItem(pendingKey) : null);
   if (queued) {
     try {
       pendingPayload = JSON.parse(queued);
@@ -30,13 +53,15 @@ async function loadRemote() {
     } catch { localStorage.removeItem(pendingKey); }
   }
   const { data, error } = await supabase.from("business_pos_state")
-    .select("payload,updated_at").eq("business_id", activeBusiness.businessId).maybeSingle();
+    .select("payload,updated_at,version").eq("business_id", activeBusiness.businessId).maybeSingle();
   if (error) throw error;
   if (data?.payload && typeof data.payload === "object") {
     lastRemoteAt = Date.parse(data.updated_at || "") || Date.now();
+    lastRemoteVersion = Number(data.version) || 1;
     window.CC_REPLACE_POS_DATA(data.payload);
     localStorage.setItem("cc_demo_data", JSON.stringify(data.payload));
-    status("☁ Données synchronisées");
+    status(conflictPayload ? "⚠ Conflit de synchronisation : une copie locale a été conservée" : "☁ Données synchronisées");
+    if (conflictPayload) showConflictExport();
     return;
   }
   let initialPayload = EMPTY;
@@ -52,19 +77,21 @@ async function loadRemote() {
   }
   const { data: created, error: insertError } = await supabase.from("business_pos_state")
     .insert({ business_id: activeBusiness.businessId, payload: initialPayload, updated_by: activeBusiness.userId })
-    .select("payload,updated_at").single();
+    .select("payload,updated_at,version").single();
   if (insertError && insertError.code !== "23505") throw insertError;
   if (insertError?.code === "23505") {
     const { data: raced, error: reloadError } = await supabase.from("business_pos_state")
-      .select("payload,updated_at").eq("business_id", activeBusiness.businessId).maybeSingle();
+      .select("payload,updated_at,version").eq("business_id", activeBusiness.businessId).maybeSingle();
     if (reloadError || !raced?.payload) throw reloadError || new Error("Workspace was created by another device but could not be reloaded");
     lastRemoteAt = Date.parse(raced.updated_at || "") || Date.now();
+    lastRemoteVersion = Number(raced.version) || 1;
     window.CC_REPLACE_POS_DATA(raced.payload);
     localStorage.setItem("cc_demo_data", JSON.stringify(raced.payload));
     status("☁ Données cloud récupérées");
     return;
   }
   lastRemoteAt = Date.parse(created?.updated_at || "") || Date.now();
+  lastRemoteVersion = Number(created?.version) || 1;
   window.CC_REPLACE_POS_DATA(created?.payload || initialPayload);
   localStorage.setItem("cc_demo_data", JSON.stringify(created?.payload || initialPayload));
   status("☁ Espace prêt · données partagées");
@@ -75,14 +102,33 @@ async function flush() {
   const payload = pendingPayload;
   pendingPayload = null;
   try {
-    const { error } = await supabase.from("business_pos_state").upsert({
-      business_id: activeBusiness.businessId,
-      payload,
-      updated_by: activeBusiness.userId,
-      updated_at: new Date().toISOString()
-    }, { onConflict: "business_id" });
+    const expectedVersion = lastRemoteVersion;
+    const { data: saved, error } = await supabase.from("business_pos_state")
+      .update({ payload, updated_by: activeBusiness.userId, updated_at: new Date().toISOString() })
+      .eq("business_id", activeBusiness.businessId)
+      .eq("version", expectedVersion)
+      .select("version,updated_at")
+      .maybeSingle();
     if (error) throw error;
-    lastRemoteAt = Date.now();
+    if (!saved) {
+      conflictPayload = payload;
+      if (conflictKey) localStorage.setItem(conflictKey, JSON.stringify(payload));
+      if (pendingKey) localStorage.removeItem(pendingKey);
+      const { data: latest, error: reloadError } = await supabase.from("business_pos_state")
+        .select("payload,updated_at,version").eq("business_id", activeBusiness.businessId).maybeSingle();
+      if (reloadError) throw reloadError;
+      if (latest?.payload) {
+        lastRemoteVersion = Number(latest.version) || expectedVersion;
+        lastRemoteAt = Date.parse(latest.updated_at || "") || Date.now();
+        window.CC_REPLACE_POS_DATA(latest.payload);
+        localStorage.setItem("cc_demo_data", JSON.stringify(latest.payload));
+      }
+      status("⚠ Conflit : copie locale conservée, exportez-la avant de fusionner");
+      showConflictExport();
+      return;
+    }
+    lastRemoteVersion = Number(saved.version) || expectedVersion + 1;
+    lastRemoteAt = Date.parse(saved.updated_at || "") || Date.now();
     if (pendingKey) localStorage.removeItem(pendingKey);
     status("☁ Enregistré · synchronisé");
   } catch (error) {
@@ -106,6 +152,7 @@ async function start(account) {
   if (!account?.businessId || !window.CAFE_SUPABASE || activeBusiness?.businessId === account.businessId) return;
   activeBusiness = account;
   pendingKey = "cc_pending_pos_" + account.businessId;
+  conflictKey = "cc_conflict_pos_" + account.businessId;
   supabase = window.CAFE_SUPABASE;
   status("Connexion aux données du café…");
   try {
@@ -121,6 +168,7 @@ async function start(account) {
           const changedAt = Date.parse(event.new.updated_at || "") || Date.now();
           if (changedAt > lastRemoteAt + 250) {
             lastRemoteAt = changedAt;
+            lastRemoteVersion = Number(event.new.version) || lastRemoteVersion;
             window.CC_REPLACE_POS_DATA(event.new.payload);
             localStorage.setItem("cc_demo_data", JSON.stringify(event.new.payload));
             status("☁ Mise à jour reçue");
