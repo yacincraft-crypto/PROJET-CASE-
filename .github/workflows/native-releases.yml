@@ -1,0 +1,64 @@
+name: Café Comptoir native releases
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Build and publish Windows updater release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Prepare app layout
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force desktop, shared, server | Out-Null
+          Copy-Item main.cjs desktop/main.cjs
+          Copy-Item index.html shared/index.html
+          Copy-Item tenant-config.js shared/tenant-config.js
+          Copy-Item supabase-client-config.js shared/supabase-client-config.js
+          Copy-Item account-auth.js shared/account-auth.js
+          Copy-Item shared-pos-sync.js shared/shared-pos-sync.js
+          Copy-Item themes shared/themes -Recurse
+          Copy-Item server.py server/server.py
+      - run: npm install --no-audit --no-fund
+      - name: Build Windows installer and updater metadata
+        run: npx electron-builder --win nsis --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish Windows installer and update metadata
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: |
+            release/*.exe
+            release/latest.yml
+            release/*.blockmap
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+
+  arch:
+    name: Build Arch Linux package
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: pacman -Sy --noconfirm base-devel python zstd nodejs npm libxcrypt-compat
+      - name: Build package
+        run: bash build-arch.sh
+      - name: Publish Arch package to GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: release/*.pacman
+          fail_on_unmatched_files: true

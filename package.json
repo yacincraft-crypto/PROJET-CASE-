@@ -1,6 +1,6 @@
 {
   "name": "cafe-comptoir",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "private": true,
   "description": "Café Comptoir cross-platform restaurant POS",
   "author": {
@@ -20,7 +20,8 @@
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/core": "^7.4.3",
+    "electron-updater": "^6.6.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
@@ -30,37 +31,20 @@
   "build": {
     "appId": "dz.cafecomptoir.pos",
     "productName": "Café Comptoir",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "desktop/**/*",
-      "shared/**/*",
-      "package.json"
-    ],
+    "directories": { "output": "release" },
+    "files": ["desktop/**/*", "shared/**/*", "package.json"],
     "extraResources": [
-      {
-        "from": "server",
-        "to": "server",
-        "filter": [
-          "server.py"
-        ]
-      }
+      { "from": "server", "to": "server", "filter": ["server.py"] }
+    ],
+    "publish": [
+      { "provider": "github", "owner": "yacincraft-crypto", "repo": "PROJET-CASE-", "releaseType": "release" }
     ],
     "linux": {
-      "target": [
-        "AppImage",
-        "deb",
-        "pacman"
-      ],
+      "target": ["AppImage", "deb", "pacman"],
       "category": "Office",
       "maintainer": "yacincraft@gmail.com"
     },
-    "win": {
-      "target": [
-        "nsis"
-      ]
-    },
+    "win": { "target": ["nsis"] },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
