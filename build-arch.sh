@@ -4,6 +4,7 @@ mkdir -p desktop shared server
 cp main.cjs desktop/main.cjs
 cp index.html shared/index.html
 cp tenant-config.js shared/tenant-config.js
+cp -R themes shared/themes
 cp server.py server/server.py
 command -v node >/dev/null || { echo 'Node.js is required' >&2; exit 1; }
 command -v npm >/dev/null || { echo 'npm is required' >&2; exit 1; }
