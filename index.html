@@ -2,6 +2,14 @@
 <html lang="fr" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17251f">
+<meta name="description" content="Café Comptoir — caisse, commandes, tables et cuisine.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Café Comptoir">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon.svg">
 <title>Point de Vente</title>
 <script src="./tenant-config.js"></script>
 <style>
@@ -10,6 +18,23 @@
 @media(max-width:1000px){.app{grid-template-columns:205px 1fr}.rtl .app{grid-template-columns:1fr 205px}.stats{grid-template-columns:repeat(2,1fr)}.products{grid-template-columns:repeat(3,1fr)}.tables{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:720px){.app{display:block}.side{position:fixed;z-index:5;left:-260px;top:0;bottom:0;width:245px;transition:.2s}.side.open{left:0}.top{height:60px;padding:0 14px}.mobilemenu{display:inline-flex}.content{padding:18px 13px}.heading{display:block}.heading .actions{margin-top:13px}.heading h1{font-size:22px}.stats{gap:9px}.card{padding:13px}.stat-value{font-size:21px}.cols,.orderlayout{grid-template-columns:1fr}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{padding:10px}.product .picon{height:60px}.tables{grid-template-columns:repeat(3,1fr)}.quick{grid-template-columns:repeat(3,1fr)}.formgrid{grid-template-columns:1fr}.topright .pill{display:none}}
 .rtl{direction:rtl}.rtl .app{grid-template-columns:1fr 245px}.rtl .side{grid-column:2;grid-row:1}.rtl .main{grid-column:1;grid-row:1}.rtl .nav button{text-align:right;flex-direction:row-reverse}.rtl .navlabel{text-align:right}.rtl .heading,.rtl .card,.rtl th,.rtl td,.rtl .formfield label{text-align:right}.rtl .top{direction:rtl}.rtl .topright{flex-direction:row-reverse}.rtl .barrow{direction:rtl}.rtl .totalrow{direction:rtl}.rtl .cartline{direction:rtl}.rtl .receipt{direction:rtl;text-align:right}.rtl .receipt h3,.rtl .receipt center{text-align:center}.rtl .quick button{text-align:center}@media(max-width:720px){.rtl .side{left:auto;right:-260px}.rtl .side.open{right:0;left:auto}}
+
+/* Mobile web / iPhone safe-area refinements */
+@supports(padding:max(0px)){
+  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  .top{padding-top:env(safe-area-inset-top)}
+  .side{padding-top:max(22px,env(safe-area-inset-top));padding-bottom:max(22px,env(safe-area-inset-bottom))}
+  .content{padding-bottom:max(18px,calc(18px + env(safe-area-inset-bottom)))}
+  .modalback{padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
+}
+@media(max-width:720px){
+  html{ -webkit-text-size-adjust:100%; }
+  input,select,textarea{font-size:16px!important}
+  button,.btn{min-height:40px;touch-action:manipulation}
+  .nav button{min-height:44px}
+  .tablewrap{-webkit-overflow-scrolling:touch}
+  .modal{max-height:calc(100dvh - 36px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 36px)}
+}
 </style>
 <link rel="stylesheet" href="./themes/theme-light.css">
 <link rel="stylesheet" href="./themes/theme-dark.css">
@@ -87,11 +112,61 @@ function platformSubStatus(id,status){platformUpdate('subscriptions',id,{status}
 function platformDeviceLimit(id,value){const n=Number(value);if(!Number.isInteger(n)||n<1||n>100)return alert('Limite invalide.');platformUpdate('subscriptions',id,{device_limit:n});}
 function platformBusinessStatus(id,status){platformUpdate('businesses',id,{status});}
 function platformDeviceStatus(id,active){platformUpdate('business_devices',id,{active});}
-function staff(){setTimeout(loadStaff,0);const role=window.CAFE_ACCOUNT?.role;const options=role==='owner'?'<option value="manager">Manager</option>':'';return head('Équipe & accès','Invitez les employés et gérez leurs rôles.')+`<div class="grid cols"><div class="card"><h3>Inviter un employé</h3><form onsubmit="inviteWorker(event)"><div class="formfield"><label>Adresse e-mail</label><input class="field" name="email" type="email" required placeholder="employe@example.com"></div><div class="formfield" style="margin-top:10px"><label>Rôle</label><select class="field" name="role">${options}<option value="cashier">Caissier</option><option value="waiter">Serveur</option><option value="kitchen">Cuisine</option></select></div><button class="btn primary" style="margin-top:14px">Envoyer l’invitation</button><p id="staffInviteMessage" class="muted" style="font-size:12px"></p></form></div><div class="card"><h3>Membres du café</h3><div id="staffRows" class="muted">Chargement…</div></div></div>`;}
-async function loadStaff(){const box=document.getElementById('staffRows');if(!box||!window.CAFE_SUPABASE||!window.CAFE_ACCOUNT)return;box.textContent='Chargement…';const {data,error}=await window.CAFE_SUPABASE.from('business_memberships').select('id,user_id,role,active,created_at').eq('business_id',window.CAFE_ACCOUNT.businessId).order('created_at');if(error){box.textContent='Erreur : '+error.message;return;}box.innerHTML=table((data||[]).map(m=>`<tr><td><code>${escapeHtml(m.user_id.slice(0,8))}…</code></td><td>${escapeHtml(m.role)}</td><td><span class="tag ${m.active?'':'red'}">${m.active?'Actif':'Désactivé'}</span></td></tr>`).join(''),['Compte','Rôle','Statut']);}
-async function inviteWorker(event){event.preventDefault();const form=event.currentTarget;const message=document.getElementById('staffInviteMessage');const values=new FormData(form);message.textContent='Envoi de l’invitation…';const {data,error}=await window.CAFE_SUPABASE.functions.invoke('invite-worker',{body:{business_id:window.CAFE_ACCOUNT.businessId,email:values.get('email'),role:values.get('role')}});if(error||data?.error){message.textContent='Échec : '+(data?.error||error.message);return;}message.textContent=data.message||'Invitation envoyée.';form.reset();loadStaff();}
+function staff(){setTimeout(loadStaff,0);const role=window.CAFE_ACCOUNT?.role;const options=role==='owner'?'<option value="manager">Manager</option>':'';return head('Équipe & accès','Créez un accès personnel pour chaque employé de cet établissement.')+`<div class="grid cols"><div class="card"><h3>＋ Ajouter un compte employé</h3><p class="muted" style="font-size:12px">L’employé recevra une invitation par e-mail et se connectera avec son propre compte. Son accès sera limité à ce café / restaurant.</p><form onsubmit="inviteWorker(event)"><div class="formfield"><label>Adresse e-mail de l’employé</label><input class="field" name="email" type="email" required placeholder="employe@example.com" autocomplete="email"></div><div class="formfield" style="margin-top:10px"><label>Poste / autorisation</label><select class="field" name="role">${options}<option value="cashier">Caissier — caisse et tickets</option><option value="waiter">Serveur — tables et commandes</option><option value="kitchen">Cuisine — écran cuisine</option></select></div><button class="btn primary" style="margin-top:14px">Envoyer l’invitation et créer l’accès</button><p id="staffInviteMessage" class="muted" style="font-size:12px"></p></form></div><div class="card"><div class="cardhead"><h3>Comptes de l’établissement</h3><button class="btn sm" type="button" onclick="loadStaff()">Actualiser</button></div><div id="staffRows" class="muted">Chargement…</div></div></div>`;}
+const staffRoleNames={owner:'Propriétaire',manager:'Manager',cashier:'Caissier',waiter:'Serveur',kitchen:'Cuisine'};
+async function loadStaff(){const box=document.getElementById('staffRows');if(!box||!window.CAFE_SUPABASE||!window.CAFE_ACCOUNT)return;box.textContent='Chargement…';const {data,error}=await window.CAFE_SUPABASE.functions.invoke('invite-worker',{body:{action:'list',business_id:window.CAFE_ACCOUNT.businessId}});if(error||data?.error){box.textContent='Erreur : '+(data?.error||error.message);return;}const workers=data?.workers||[];box.innerHTML=workers.length?table(workers.map(m=>{const canManage=m.role!=='owner'&&(window.CAFE_ACCOUNT.role==='owner'||m.role!=='manager');return `<tr><td><b>${escapeHtml(m.email||'Compte employé')}</b><br><small class="muted">${escapeHtml(m.user_id.slice(0,8))}…</small></td><td>${escapeHtml(staffRoleNames[m.role]||m.role)}</td><td><span class="tag ${m.active?'':'red'}">${m.active?'Actif':'Désactivé'}</span></td><td>${canManage?`<button class="btn sm ${m.active?'danger':'primary'}" onclick="setWorkerActive('${m.id}',${!m.active})">${m.active?'Désactiver':'Réactiver'}</button>`:'—'}</td></tr>`}).join(''),['Compte employé','Poste','Statut','Accès']):'<p class="muted">Aucun compte employé pour le moment.</p>';}
+async function setWorkerActive(id,active){if(!confirm(active?'Réactiver ce compte employé ?':'Désactiver cet accès employé ?'))return;const {data,error}=await window.CAFE_SUPABASE.functions.invoke('invite-worker',{body:{action:'set_active',business_id:window.CAFE_ACCOUNT.businessId,membership_id:id,active}});if(error||data?.error){alert('Échec : '+(data?.error||error.message));return;}loadStaff();}
+async function inviteWorker(event){event.preventDefault();const form=event.currentTarget;const message=document.getElementById('staffInviteMessage');const values=new FormData(form);message.textContent='Création du compte et envoi de l’invitation…';const {data,error}=await window.CAFE_SUPABASE.functions.invoke('invite-worker',{body:{business_id:window.CAFE_ACCOUNT.businessId,email:values.get('email'),role:values.get('role')}});if(error||data?.error){message.textContent='Échec : '+(data?.error||error.message);return;}message.textContent=data.message||'Invitation envoyée.';form.reset();loadStaff();}
 function settings(){const resetControl=window.CAFE_ACCOUNT?'':'<button class="btn danger" onclick="resetData()">Réinitialiser la démo</button>';const claimCard=window.CAFE_ACCOUNT?.role==='owner'&&!window.CAFE_PLATFORM_ADMIN?'<div class="card"><h3>Activer le compte revendeur</h3><p class="muted">Utilisez le code d’activation unique fourni au propriétaire de la plateforme.</p><input class="field" id="platformClaimToken" type="password" autocomplete="off" placeholder="Code d’activation"><button class="btn primary" style="margin-top:10px" onclick="claimPlatformAdmin()">Activer l’administration revendeur</button></div>':'';return head('Paramètres','Identité et préférences de cet établissement.')+claimCard+`<div class="grid cols"><div class="card"><h3>Personnalisation de l’établissement</h3><div class="formfield"><label>Nom affiché</label><input id="tenantDisplayName" class="field" maxlength="60" value="${escapeHtml(tenantSettings.tenant.displayName||tenantSettings.branding.productName||'Point de Vente')}"></div><div class="formgrid" style="margin-top:10px"><div class="formfield"><label>Code devise (ISO)</label><input id="tenantCurrency" class="field" maxlength="3" value="${escapeHtml(tenantSettings.locale.currency||'DZD')}"></div><div class="formfield"><label>Symbole devise</label><input id="tenantCurrencySymbol" class="field" maxlength="8" value="${escapeHtml(tenantSettings.locale.currencySymbol||'DA')}"></div></div><div class="formfield" style="margin-top:10px"><label>Logo / emoji</label><input id="tenantLogoText" class="field" maxlength="8" value="${escapeHtml(tenantSettings.branding.logoText||'☕')}"></div><button class="btn primary" style="margin-top:14px" onclick="saveTenantSettings()">Enregistrer la personnalisation</button><p class="muted" style="font-size:11px">Ces préférences sont synchronisées avec les appareils de cet établissement. Elles ne créent pas encore un compte café ni une séparation sécurisée des données.</p></div><div class="card"><h3>Thème visuel</h3><p class="muted">Change uniquement les couleurs et l’apparence. Les commandes, produits, tables, utilisateurs et données restent inchangés.</p><div class="formfield"><label>Choisir un thème</label><select class="field" id="visualThemeSelect" onchange="setTheme(this.value)"><option value="light">Clair — Light</option><option value="dark">Sombre — Dark</option><option value="tent">Tente — Warm</option></select></div><p class="muted" style="font-size:11px">Le thème est enregistré séparément sur cet appareil.</p></div><div class="card"><h3>État des intégrations</h3><p>Scanner USB : mode clavier HID (saisie du code puis Entrée).</p><p>Imprimantes : impression navigateur 58/80 mm.</p><p>Écran client : fenêtre secondaire synchronisée sur ce navigateur.</p><p>Serveurs : interface tablette de démonstration.</p><span class="tag gold">Cloud multi-appareils connecté · synchronisation périodique</span></div><div class="card"><h3>Sauvegarde et données</h3><p class="muted">Exportez une copie JSON de l’espace courant. Une copie locale est conservée pour le mode hors ligne.</p><button class="btn" onclick="exportData()">Exporter les données (JSON)</button> ${resetControl}</div></div>`}
 function exportData(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download=(tenantSettings.tenant.slug||'cafe-pos')+'-data.json';a.click();URL.revokeObjectURL(u)}function resetData(){if(window.CAFE_ACCOUNT)return alert('La réinitialisation de démonstration est désactivée pour les établissements connectés.');if(confirm('Réinitialiser toutes les données de démonstration ?')){data=structuredClone(seed);cart=[];save();render()}}
 function openModal(title,html){document.getElementById('modalTitle').textContent=localizeText(title,currentLanguage);document.getElementById('modalBody').innerHTML=localizeText(html,currentLanguage);document.getElementById('modalback').classList.add('show')}function closeModal(){document.getElementById('modalback').classList.remove('show')}
 setLanguage(currentLanguage);
-</script><script src="./supabase-client-config.js"></script><script type="module" src="./account-auth.js"></script><script type="module" src="./shared-pos-sync.js"></script></body></html>
+</script><script src="./supabase-client-config.js"></script><script type="module" src="./account-auth.js"></script><script type="module" src="./shared-pos-sync.js"></script>
+<script>
+(function(){
+  function showUpdatePrompt(registration) {
+    if (document.getElementById("cc-update-banner")) return;
+    const banner = document.createElement("div");
+    banner.id = "cc-update-banner";
+    banner.setAttribute("role","status");
+    banner.style.cssText = "position:fixed;z-index:99999;left:12px;right:12px;bottom:18px;max-width:560px;margin:auto;padding:14px 16px;border-radius:16px;background:#17251f;color:#fff;box-shadow:0 8px 32px #0005;display:flex;align-items:center;gap:12px;font:14px system-ui,sans-serif";
+    const message = document.createElement("span");
+    message.textContent = "Mise à jour disponible pour Café Comptoir.";
+    message.style.flex = "1";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Mettre à jour";
+    button.style.cssText = "border:0;border-radius:10px;padding:10px 13px;background:#d9a441;color:#17251f;font-weight:700";
+    button.addEventListener("click", () => {
+      button.disabled = true;
+      button.textContent = "Mise à jour…";
+      if (registration.waiting) registration.waiting.postMessage("SKIP_WAITING");
+    });
+    banner.append(message,button);
+    document.body.appendChild(banner);
+  }
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (refreshing) return;
+      refreshing = true;
+      location.reload();
+    });
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js", { scope: "./" }).then(registration => {
+        const check = () => registration.update().catch(() => {});
+        check();
+        setInterval(check, 5 * 60 * 1000);
+        if (registration.waiting && navigator.serviceWorker.controller) showUpdatePrompt(registration);
+        registration.addEventListener("updatefound", () => {
+          const worker = registration.installing;
+          if (worker) worker.addEventListener("statechange", () => {
+            if (worker.state === "installed" && navigator.serviceWorker.controller) showUpdatePrompt(registration);
+          });
+        });
+      }).catch(error => console.warn("PWA update check failed:",error));
+    });
+  }
+})();
+</script>
+</body></html>

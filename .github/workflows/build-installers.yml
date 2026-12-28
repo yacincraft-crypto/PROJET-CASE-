@@ -9,6 +9,7 @@ on:
       - main
       - reseller-edition-foundation
       - account-system-foundation
+      - mobile-web-pwa
 permissions:
   contents: read
 jobs:
