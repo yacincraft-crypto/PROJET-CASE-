@@ -1,6 +1,6 @@
 {
   "name": "cafe-comptoir",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "private": true,
   "description": "Café Comptoir cross-platform restaurant POS",
   "author": {
@@ -25,7 +25,8 @@
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
     "electron": "^37.2.6",
-    "electron-builder": "^26.0.12"
+    "electron-builder": "^26.0.12",
+    "electron-updater": "^6.6.2"
   },
   "build": {
     "appId": "dz.cafecomptoir.pos",
@@ -36,7 +37,44 @@
     "files": [
       "desktop/**/*",
       "shared/**/*",
-      "package.json"
+      "package.json",
+      "node_modules/electron-updater/**/*",
+      "node_modules/builder-util-runtime/**/*",
+      "node_modules/semver/**/*",
+      "node_modules/lazy-val/**/*",
+      "node_modules/fs-extra/**/*",
+      "node_modules/jsonfile/**/*",
+      "node_modules/universalify/**/*",
+      "node_modules/graceful-fs/**/*",
+      "node_modules/bluebird/**/*",
+      "node_modules/debug/**/*",
+      "node_modules/ms/**/*",
+      "node_modules/sax/**/*",
+      "node_modules/lodash.isequal/**/*",
+      "node_modules/compare-version/**/*",
+      "node_modules/app-builder-lib/**/*",
+      "node_modules/builder-util/**/*",
+      "node_modules/electron-publish/**/*",
+      "node_modules/dotenv/**/*",
+      "node_modules/isbinaryfile/**/*",
+      "node_modules/plist/**/*",
+      "node_modules/xmlbuilder/**/*",
+      "node_modules/@develar/**/*",
+      "node_modules/7zip-bin/**/*",
+      "node_modules/async-exit-hook/**/*",
+      "node_modules/bluebird-lst/**/*",
+      "node_modules/builder-util-runtime/**/*",
+      "node_modules/fs-extra/**/*",
+      "node_modules/lazy-val/**/*",
+      "node_modules/mime/**/*",
+      "node_modules/normalize-url/**/*",
+      "node_modules/sanitize-filename/**/*",
+      "node_modules/semver/**/*",
+      "node_modules/source-map-support/**/*",
+      "node_modules/temp-file/**/*",
+      "node_modules/tiny-async-pool/**/*",
+      "node_modules/tunnel-agent/**/*",
+      "node_modules/yargs/**/*"
     ],
     "extraResources": [
       {
@@ -45,6 +83,14 @@
         "filter": [
           "server.py"
         ]
+      }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "yacincraft-crypto",
+        "repo": "PROJET-CASE-",
+        "releaseType": "release"
       }
     ],
     "linux": {
