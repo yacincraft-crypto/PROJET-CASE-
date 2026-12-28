@@ -44,6 +44,7 @@ jobs:
           mkdir -p shared
           cp index.html shared/index.html
           cp tenant-config.js shared/tenant-config.js
+          cp -R themes shared/themes
           npx cap add android
           npx cap sync android
           cd android
@@ -89,6 +90,7 @@ jobs:
           Copy-Item main.cjs desktop/main.cjs
           Copy-Item index.html shared/index.html
           Copy-Item tenant-config.js shared/tenant-config.js
+          Copy-Item themes shared/themes -Recurse
           Copy-Item server.py server/server.py
       - name: Install dependencies
         run: npm install --no-audit --no-fund
