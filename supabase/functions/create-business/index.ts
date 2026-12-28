@@ -34,6 +34,12 @@ Deno.serve(async (req: Request) => {
     if (!/^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/.test(slug)) return reply(400, { error: "Invalid business slug" });
 
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: priorMemberships, error: priorError } = await admin.from("business_memberships")
+      .select("id").eq("user_id", user.id).limit(1);
+    if (priorError) throw priorError;
+    if ((priorMemberships || []).length && user.app_metadata?.platform_role !== "platform_admin") {
+      return reply(403, { error: "This account already belongs to a business. Ask your owner or reseller to manage access." });
+    }
     const { data: business, error: businessError } = await admin.from("businesses")
       .insert({ name, slug, business_type: kind, currency })
       .select("id,name,slug,status").single();
