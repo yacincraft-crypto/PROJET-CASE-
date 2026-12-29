@@ -42,7 +42,7 @@ jobs:
         run: npx electron-builder --win nsis portable --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: cafe-comptoir-windows-3.2.0
+          name: cafe-comptoir-windows-3.2.1
           path: release/*
           if-no-files-found: error
   publish:
@@ -52,15 +52,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: cafe-comptoir-windows-3.2.0
+          name: cafe-comptoir-windows-3.2.1
           path: release/windows
       - name: Publish Windows release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.2.0
-          name: Café Comptoir 3.2.0 — Khaymat menu import
-          prerelease: true
-          make_latest: false
+          tag_name: v3.2.1
+          name: Café Comptoir 3.2.1 — Khaymat menu import
+          prerelease: false
+          make_latest: true
           generate_release_notes: true
           files: |
             release/windows/*
