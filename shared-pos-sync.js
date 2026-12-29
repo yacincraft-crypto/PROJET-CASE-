@@ -253,7 +253,7 @@ async function start(account) {
     if (pollTimer) clearInterval(pollTimer);
     if (pendingPayload && navigator.onLine) setTimeout(flush, 250);
     pollTimer = setInterval(pollRemote, 2500);
-    status(conflictPayload ? "⚠ Copie locale en conflit conservée" : "☁ Synchronisation cloud active");
+    status(conflictPayload ? "⚠ Copie locale en conflit conservée" : "☁ Données synchronisées · synchronisation cloud active");
   } catch (error) {
     status("⚠ Chargement cloud impossible : " + (error.message || "erreur"));
   }
