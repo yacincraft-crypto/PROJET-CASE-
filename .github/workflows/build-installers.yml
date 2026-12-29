@@ -60,7 +60,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: cafe-comptoir-windows-${{ steps.meta.outputs.version }}
+          name: cafe-comptoir-windows-${{ needs.windows.outputs.version }}
           path: release/windows
       - name: Publish Windows release
         uses: softprops/action-gh-release@v2
