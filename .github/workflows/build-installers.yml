@@ -1,4 +1,4 @@
-name: Café Comptoir Windows cloud-login release
+name: Café Comptoir Windows connected-devices release
 on:
   workflow_dispatch:
   push:
@@ -58,7 +58,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v3.0.9
-          name: Café Comptoir 3.0.9 — incoming order sound
+          name: Café Comptoir 3.0.9 — connected devices and order sound
           prerelease: true
           make_latest: false
           generate_release_notes: true
