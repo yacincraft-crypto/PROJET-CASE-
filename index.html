@@ -73,25 +73,43 @@ window.addEventListener('cc-account-ready',applyRoleAccess);window.addEventListe
 function dashboard(){let day=data.orders.filter(o=>new Date(o.date).toDateString()===today.toDateString()&&o.status==='Terminée'),rev=day.reduce((s,o)=>s+o.total,0),low=data.products.filter(p=>p.stock<=10);const demoNotice=window.CAFE_ACCOUNT?'':'<div class="notice">Version de démonstration : les ventes, produits et dépenses sont fictifs. Toutes les modifications sont enregistrées localement dans ce navigateur.</div>';return head('Bonjour 👋','Voici le résumé de votre établissement.','<button class="btn primary" onclick="go(\'pos\')">＋ Nouvelle vente</button>')+demoNotice+`<div class="grid stats">${stat('Chiffre d’affaires du jour',money(rev),'↗',day.length+' vente(s) terminée(s)')}${stat('Commandes aujourd’hui',data.orders.length,'▤','Toutes les commandes')}${stat('Produits au menu',data.products.length,'☕','Articles enregistrés')}${stat('Alertes stock',low.length,'⚠',low.length?'À réapprovisionner':'Stock correct')}</div><div class="grid cols"><div class="card"><div class="cardhead"><h3>Dernières commandes</h3><button class="btn sm" onclick="go('orders')">Tout voir</button></div>${table(data.orders.slice().reverse().slice(0,5).map(o=>`<tr><td>#${o.id}</td><td>${o.type==='Sur place'?'Table '+o.table:o.type}</td><td>${money(o.total)}</td><td><span class="tag ${o.status==='Terminée'?'':'gold'}">${o.status}</span></td></tr>`).join(''),['N°','Type','Total','Statut'])}</div><div class="card"><h3>Accès rapide</h3><div class="quick"><button onclick="go('pos')"><span>🧾</span><b>Nouvelle vente</b></button><button onclick="go('menu')"><span>🍰</span><b>Produits</b></button><button onclick="go('tables')"><span>🪑</span><b>Tables</b></button><button onclick="go('expenses')"><span>💸</span><b>Dépense</b></button><button onclick="go('stock')"><span>📦</span><b>Stock</b></button><button onclick="go('tickets')"><span>🖨️</span><b>Tickets</b></button></div><h3 style="margin-top:20px">Stock faible</h3>${low.length?low.map(p=>`<div class="barrow"><span>${p.name}</span><div class="bar"><i style="width:${Math.min(100,p.stock*10)}%"></i></div><b>${p.stock}</b></div>`).join(''):empty('Aucune alerte de stock')}</div></div>`}
 function pos(){return head('Caisse / Vente','Sélectionnez les articles pour créer une commande.',`<button class="btn" onclick="clearCart()">Vider le panier</button>`)+`<div class="grid orderlayout"><div><div class="toolbar"><input class="field" id="barcodeInput" placeholder="Scanner un code-barres puis Entrée…" onkeydown="if(event.key==='Enter'){scanBarcode(this.value);this.value=''}"><input class="field" id="productSearch" placeholder="Rechercher un produit…" oninput="filterProducts()"><select class="field" id="catFilter" onchange="filterProducts()"><option value="">Toutes catégories</option>${[...new Set(data.products.map(p=>p.category))].map(c=>`<option>${c}</option>`).join('')}</select></div><div class="grid products" id="productGrid">${productCards(data.products)}</div></div><div class="card"><div class="cardhead"><h3>Panier</h3><span class="tag">${cart.reduce((s,x)=>s+x.qty,0)} article(s)</span></div><div id="cartLines">${cartView()}</div><div class="formfield" style="margin-top:14px"><label>Type de commande</label><select class="field" id="orderType"><option selected>Sur place</option><option>À emporter</option><option>Livraison</option></select></div><div class="formfield" style="margin-top:10px"><label>Table (si sur place)</label><select class="field" id="orderTable">${data.tables.map(x=>`<option value="${x.id}" ${waiterTableSelected===x.id?'selected':''}>Table ${x.id}</option>`).join('')}</select></div><div class="totalrow"><span>Sous-total</span><b>${money(cart.reduce((s,x)=>s+x.qty*x.price,0))}</b></div><div class="totalrow"><span>Remise</span><b>0 DA</b></div><div class="totalrow big"><span>Total</span><span>${money(cart.reduce((s,x)=>s+x.qty*x.price,0))}</span></div><button class="btn primary" style="width:100%;margin-top:10px" onclick="checkout()">Valider la commande</button></div></div>`}
 const KHAYMAT_MENU_URL='https://khaymat-alamir-dcc.pages.dev/';
-let khaymatPhotoRows=[],khaymatPhotosReady=false;
-function photoNameKey(v){return String(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\\u0600-\\u06ff]+/g,' ').trim().replace(/\\s+/g,' ')}
+let khaymatPhotoRows=[];
+function photoNameKey(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim().replace(/\s+/g,' ')}
 async function loadKhaymatMenuPhotos(){
  try{
   const response=await fetch(KHAYMAT_MENU_URL,{mode:'cors',cache:'no-store'});
   if(!response.ok)throw new Error('Menu source HTTP '+response.status);
   const source=await response.text();
-  const match=source.match(/const D=window\\.KHAYMAT_MENU_DATA=(\\[[\\s\\S]*?\\]);/);
+  const match=source.match(/const D=window\.KHAYMAT_MENU_DATA=(\[[\s\S]*?\]);/);
   if(!match)throw new Error('Menu data not found');
   const categories=JSON.parse(match[1]);
-  khaymatPhotoRows=categories.flatMap(category=>(category[3]||[]).filter(item=>typeof item[0]==='string'&&item[0].startsWith('data:image/')).map(item=>({names:item[2]||[],src:item[0]})));
-  const exact=new Map();
-  khaymatPhotoRows.forEach(row=>row.names.forEach(name=>{const key=photoNameKey(name);if(key&&!exact.has(key))exact.set(key,row.src)}));
+  const rows=categories.flatMap(category=>(category[3]||[])
+   .filter(item=>typeof item[0]==='string'&&item[0].startsWith('data:image/'))
+   .map(item=>({names:(Array.isArray(item[2])?item[2]:[]).map(photoNameKey).filter(Boolean),src:item[0]})));
+  const byName=new Map();
+  rows.forEach(row=>row.names.forEach(name=>{
+   if(!byName.has(name))byName.set(name,new Set());
+   byName.get(name).add(row.src);
+  }));
   let matched=0;
-  data.products.forEach(product=>{const keys=[product.name,...(product.names||[]),...(product.aliases||[])].map(photoNameKey).filter(Boolean);const found=keys.map(key=>exact.get(key)).find(Boolean);if(found){product.menuPhoto=found;matched++}});
-  khaymatPhotosReady=true;
-  const grid=document.getElementById('productGrid');if(grid)grid.innerHTML=productCards(data.products);
-  console.info('[Café Comptoir] QR menu photos loaded:',matched,'/',data.products.length);
- }catch(error){console.warn('[Café Comptoir] Could not load authentic QR menu photos:',error.message)}
+  data.products.forEach(product=>{
+   delete product.menuPhoto;
+   const keys=[product.name,...(Array.isArray(product.names)?product.names:[])].map(photoNameKey).filter(Boolean);
+   const candidates=new Set();
+   keys.forEach(key=>{const images=byName.get(key);if(images&&images.size===1)candidates.add([...images][0])});
+   // Only show a photo when every exact-name match points to the same unique image.
+   if(candidates.size===1){product.menuPhoto=[...candidates][0];matched++}
+  });
+  const grid=document.getElementById('productGrid');
+  if(grid)grid.innerHTML=productCards(data.products);
+  console.info('[Café Comptoir] verified exact-name QR photos:',matched,'/',data.products.length);
+ }catch(error){
+  // If the source menu cannot be verified, show placeholders rather than unrelated photos.
+  data.products.forEach(product=>{delete product.menuPhoto});
+  const grid=document.getElementById('productGrid');
+  if(grid)grid.innerHTML=productCards(data.products);
+  console.warn('[Café Comptoir] QR menu photos unavailable; using placeholders:',error.message);
+ }
 }
 function productPhoto(p){return p.menuPhoto||''}
 function productCards(arr){return arr.filter(p=>p.active).map(p=>`<div class="product">${productPhoto(p)?`<img class="product-photo" src="${productPhoto(p)}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'">`:`<div class="picon" aria-label="Photo non disponible">${p.icon||'☕'}</div>`}<b>${p.name}</b><small class="muted">${p.category}</small><div class="price">${money(p.price)}</div><button class="btn sm" onclick="addCart(${p.id})">＋ Ajouter</button></div>`).join('')||empty('Aucun produit trouvé')}function filterProducts(){let q=document.getElementById('productSearch').value.toLowerCase(),c=document.getElementById('catFilter').value;document.getElementById('productGrid').innerHTML=productCards(data.products.filter(p=>p.name.toLowerCase().includes(q)&&(!c||p.category===c)))}function cartView(){return cart.length?cart.map((x,i)=>`<div class="cartline"><div><b>${x.name}</b><br><small>${money(x.price)} × ${x.qty}</small></div><div style="display:flex;gap:5px;align-items:center"><button class="btn sm" onclick="qtyCart(${i},-1)">−</button><b>${x.qty}</b><button class="btn sm" onclick="qtyCart(${i},1)">＋</button></div></div>`).join(''):`<div class="empty">Panier vide<br>Ajoutez des produits pour commencer.</div>`}function addCart(id){let p=data.products.find(x=>x.id===id),x=cart.find(x=>x.id===id);if(x)x.qty++;else cart.push({id,name:p.name,price:p.price,qty:1});render();broadcastCustomerDisplay()}function scanBarcode(code){let p=data.products.find(x=>String(x.barcode||'')===String(code).trim());if(!p)return alert('Code-barres inconnu : '+code);if(!p.active)return alert('Produit indisponible.');addCart(p.id)}function qtyCart(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);render();broadcastCustomerDisplay()}function clearCart(){cart=[];render();broadcastCustomerDisplay()}function checkout(){if(!cart.length)return alert('Ajoutez au moins un article.');let type=document.getElementById('orderType').value,tableNo=Number(document.getElementById('orderTable').value),o={id:Date.now().toString().slice(-6),table:tableNo,type,items:cart.map(x=>({...x})),total:cart.reduce((s,x)=>s+x.qty*x.price,0),status:'En préparation',kitchenStatus:'À préparer',date:new Date().toISOString(),printed:false};data.orders.push(o);if(type==='Sur place'){let tb=data.tables.find(t=>t.id===tableNo);if(tb)tb.status='Occupée'}cart=[];waiterTableSelected=null;save();broadcastCustomerDisplay();if(data.printers.find(p=>p.id==='kitchen'&&p.enabled))printKitchenTicket(o.id);alert('Commande #'+o.id+' enregistrée !');go('kitchen')}
