@@ -18,13 +18,13 @@
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/core": "^7.4.3",
+    "electron-updater": "^6.6.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
     "electron": "^37.2.6",
-    "electron-builder": "^26.0.12",
-    "electron-updater": "^6.6.2"
+    "electron-builder": "^26.0.12"
   },
   "build": {
     "appId": "dz.cafecomptoir.pos",
