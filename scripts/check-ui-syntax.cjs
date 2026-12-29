@@ -3,10 +3,12 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync('index.html', 'utf8');
 const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-if (inlineScripts.length !== 1) {
-  throw new Error('Expected exactly one inline application script in index.html');
+if (inlineScripts.length < 1) {
+  throw new Error('Expected at least one inline application script in index.html');
 }
-new vm.Script(inlineScripts[0][1], { filename: 'index.html:inline-script' });
+inlineScripts.forEach((script, index) => {
+  new vm.Script(script[1], { filename: `index.html:inline-script-${index + 1}` });
+});
 new vm.Script(fs.readFileSync('tenant-config.js', 'utf8'), { filename: 'tenant-config.js' });
 const auth = fs.readFileSync('account-auth.js', 'utf8');
 const { execFileSync } = require('node:child_process');
