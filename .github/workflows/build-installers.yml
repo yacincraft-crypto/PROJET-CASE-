@@ -1,4 +1,4 @@
-name: Café Comptoir Windows connected-devices release
+name: Café Comptoir Windows auto-update release
 on:
   workflow_dispatch:
   push:
@@ -42,8 +42,8 @@ jobs:
         run: npx electron-builder --win nsis portable --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: cafe-comptoir-windows-3.0.9
-          path: release/*.exe
+          name: cafe-comptoir-windows-3.1.0
+          path: release/*
           if-no-files-found: error
   publish:
     name: Publish Windows-only GitHub release
@@ -52,17 +52,17 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: cafe-comptoir-windows-3.0.9
+          name: cafe-comptoir-windows-3.1.0
           path: release/windows
       - name: Publish Windows release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.0.9
-          name: Café Comptoir 3.0.9 — connected devices and order sound
+          tag_name: v3.1.0
+          name: Café Comptoir 3.1.0 — automatic Windows updates
           prerelease: true
           make_latest: false
           generate_release_notes: true
           files: |
-            release/windows/*.exe
+            release/windows/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
