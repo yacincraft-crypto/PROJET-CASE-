@@ -42,7 +42,7 @@ jobs:
         run: npx electron-builder --win nsis portable --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: cafe-comptoir-windows-3.0.7
+          name: cafe-comptoir-windows-3.0.8
           path: release/*.exe
           if-no-files-found: error
   publish:
@@ -57,8 +57,8 @@ jobs:
       - name: Publish Windows release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.0.7
-          name: Café Comptoir 3.0.7 — Windows interface and rendering fixes
+          tag_name: v3.0.8
+          name: Café Comptoir 3.0.8 — incoming order sound
           prerelease: true
           make_latest: false
           generate_release_notes: true
