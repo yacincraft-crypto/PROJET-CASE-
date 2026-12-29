@@ -124,6 +124,152 @@ function exportData(){let a=document.createElement('a'),u=URL.createObjectURL(ne
 function openModal(title,html){document.getElementById('modalTitle').textContent=localizeText(title,currentLanguage);document.getElementById('modalBody').innerHTML=localizeText(html,currentLanguage);document.getElementById('modalback').classList.add('show')}function closeModal(){document.getElementById('modalback').classList.remove('show')}
 setLanguage(currentLanguage);
 </script><script src="./supabase-client-config.js"></script><script type="module" src="./account-auth.js"></script><script type="module" src="./shared-pos-sync.js"></script>
+
+<script>
+/* KHAYMAT_MENU_IMPORT_V1 — secure, tenant-scoped one-time import through the signed-in POS session. */
+(function () {
+  const TARGET_BUSINESS = "64c42c13-1c59-4f0f-91d5-5c5db417fbf1";
+  const IMPORT_KEY = "cc_khaymat_menu_import_v1";
+  const MENU = [
+    ["Thé, petit","Boissons",50,"☕",true],
+    ["Thé, moyen","Boissons",100,"☕",true],
+    ["Thé, grand","Boissons",150,"☕",true],
+    ["Café express (capsule)","Boissons",100,"☕",true],
+    ["Café à la machine","Boissons",60,"☕",true],
+    ["Coca-Cola ou Pepsi, canette","Boissons",100,"🥤",true],
+    ["Izem, canette","Boissons",100,"🥤",true],
+    ["Izem, bouteille plastique","Boissons",100,"🥤",true],
+    ["Eau, petite","Boissons",40,"💧",true],
+    ["Eau, grande","Boissons",70,"💧",true],
+    ["Schweppes, canette","Boissons",100,"🥤",true],
+    ["Sting, canette","Boissons",100,"🥤",true],
+    ["DZ Energy","Boissons",100,"🥤",true],
+    ["Jus Byour, canette","Boissons",70,"🥤",true],
+    ["Jus El Arabi, canette","Boissons",70,"🥤",true],
+    ["Jus Jofri","Boissons",20,"🥤",true],
+    ["Pepsi et Coca-Cola en bouteille","Boissons fraîches",70,"🥤",true],
+    ["Limonade Hamoud Boualem","Boissons fraîches",70,"🥤",true],
+    ["Slim citron","Boissons fraîches",70,"🥤",true],
+    ["Mirinda citron","Boissons fraîches",70,"🥤",true],
+    ["Schweppes : grenade, ananas","Boissons fraîches",80,"🥤",true],
+    ["Ifri pétillante : nature, menthe, citron","Boissons fraîches",60,"💧",true],
+    ["Izem en canette","Boissons fraîches",100,"🥤",true],
+    ["Izem plastique, plusieurs saveurs","Boissons fraîches",100,"🥤",true],
+    ["Izem en verre","Boissons fraîches",80,"🥤",true],
+    ["Reaktor en canette","Boissons fraîches",100,"🥤",true],
+    ["Reaktor en bouteille","Boissons fraîches",100,"🥤",true],
+    ["TNT","Boissons fraîches",80,"🥤",true],
+    ["Frooty orange et pêche","Boissons fraîches",70,"🥤",true],
+    ["Jus BK mangue","Boissons fraîches",70,"🥤",true],
+    ["Ifruit cerise et citron","Boissons fraîches",80,"🥤",true],
+    ["Rouiba cocktail de fruits","Boissons fraîches",40,"🥤",true],
+    ["Daily Joy cocktail, petit","Boissons fraîches",20,"🥤",true],
+    ["Ramy Milky","Boissons fraîches",50,"🥤",true],
+    ["Lait Candy Choco","Boissons fraîches",70,"🥤",true],
+    ["Boisson au gingembre","Boissons fraîches",100,"🥤",true],
+    ["Tisane","Boissons chaudes",50,"🍵",true],
+    ["Baklava, garniture pistache","Pâtisseries traditionnelles",70,"🍯",true],
+    ["Cigare aux amandes","Pâtisseries traditionnelles",80,"🍯",true],
+    ["Rouleaux de baklava","Pâtisseries traditionnelles",80,"🍯",true],
+    ["Ktayef","Pâtisseries traditionnelles",80,"🍯",true],
+    ["Basbousa","Pâtisseries traditionnelles",70,"🍯",true],
+    ["Doigts aux noix et pistaches","Pâtisseries traditionnelles",100,"🍯",true],
+    ["Dziriyat","Pâtisseries traditionnelles",80,"🍯",true],
+    ["Chamiya (kalb el louz)","Pâtisseries traditionnelles",70,"🍯",true],
+    ["Cigares à la pistache","Pâtisseries traditionnelles",70,"🍯",true],
+    ["Nougat aux noix","Pâtisseries traditionnelles",50,"🍯",true],
+    ["Boules coco","Pâtisseries traditionnelles",70,"🍯",true],
+    ["Boules aux noix et au miel","Pâtisseries traditionnelles",20,"🍯",true],
+    ["Crousty au sésame","Pâtisseries traditionnelles",70,"🍯",true],
+    ["Jaljlaniya Dam‘a","Pâtisseries traditionnelles",80,"🍯",true],
+    ["M3akra","Pâtisseries traditionnelles",60,"🍯",true],
+    ["Rouleaux chocolat coco","Pâtisseries traditionnelles",20,"🍯",true],
+    ["Boules noisette et noix","Chocolats & fruits secs",70,"🍫",true],
+    ["Parts pistache et chocolat","Chocolats & fruits secs",100,"🍫",true],
+    ["Barres Snickers","Chocolats & fruits secs",80,"🍫",true],
+    ["Crêpe","Chocolats & fruits secs",100,"🍫",true],
+    ["Tiramisu","Gâteaux & desserts",150,"🍰",true],
+    ["Flan au caramel","Gâteaux & desserts",100,"🍰",true],
+    ["Verrine à la crème","Gâteaux & desserts",350,"🍰",true],
+    ["Muffin chocolat caramel","Gâteaux & desserts",150,"🍰",true],
+    ["Cookie géant aux pépites","Gâteaux & desserts",150,"🍰",true],
+    ["Chips en cornets","Snacks croustillants",0,"🥜",false,"kg"],
+    ["Cacahuètes enrobées","Snacks croustillants",0,"🥜",false,"kg"],
+    ["Billes chocolat dorées","Snacks croustillants",0,"🥜",false,"kg"],
+    ["Crêpes pliées à la crème","Snacks croustillants",0,"🥜",false,"kg"],
+    ["Gaufrettes Ruby Roll","Snacks croustillants",0,"🥜",false,"kg"],
+    ["Rouleaux à la crème","Snacks croustillants",0,"🥜",false,"kg"],
+    ["Pop-corn : caramel, miel","Snacks au kilo",0,"🍿",false,"kg"],
+    ["Chips : fromage, piquant, salé, tomate, barbecue","Snacks au kilo",0,"🍿",false,"kg"],
+    ["Maïs : salé, piquant, tomate","Snacks au kilo",0,"🍿",false,"kg"],
+    ["Cacahuètes : fumées, salées, sucrées","Snacks au kilo",0,"🍿",false,"kg"],
+    ["Cacahuètes Nudz enrobées : piquant, fromage, tomate","Snacks au kilo",0,"🍿",false,"kg"],
+    ["Amandes : salées ou nature","Snacks au kilo",0,"🍿",false,"kg"],
+    ["Noix de cajou : salées ou nature","Snacks au kilo",0,"🍿",false,"kg"],
+    ["Noix","Snacks au kilo",0,"🍿",false,"kg"],
+    ["Graines blanches : salées ou nature","Snacks au kilo",0,"🍿",false,"kg"],
+    ["Graines vertes : salées ou nature","Snacks au kilo",0,"🍿",false,"kg"],
+    ["Soufflé","Salé",120,"🥐",true],
+    ["Flan carré","Sur commande",80,"🍮",true]
+  ];
+  window.addEventListener("cc-account-ready", function (event) {
+    const account = event.detail || {};
+    if (account.businessId !== TARGET_BUSINESS || !["owner","manager"].includes(account.role)) return;
+    if (localStorage.getItem(IMPORT_KEY)) return;
+    let attempts = 0;
+    const waitForCloud = setInterval(function () {
+      attempts++;
+      const syncText = document.getElementById("cc-sync-status")?.textContent || "";
+      const ready = /Données synchronisées|Données cloud récupérées|Espace prêt|Modifications hors ligne prêtes|Mise à jour reçue/.test(syncText);
+      if (!ready && attempts < 80) return;
+      clearInterval(waitForCloud);
+      if (!ready || typeof window.CC_PERSIST_POS_DATA !== "function" || typeof window.CC_REPLACE_POS_DATA !== "function") return;
+      try {
+        const state = JSON.parse(localStorage.getItem("cc_demo_data") || "null");
+        if (!state || !Array.isArray(state.products)) return;
+        let added = 0, updated = 0, changed = false;
+        let nextId = 1798567028812;
+        MENU.forEach(function (row) {
+          const isMediumTea = row[0] === "Thé, moyen";
+          const id = isMediumTea ? 1798567028811 : nextId++;
+          const product = state.products.find(function (p) {
+            return String(p.id) === String(id) || String(p.name || "").trim().toLocaleLowerCase("fr") === row[0].trim().toLocaleLowerCase("fr");
+          });
+          if (product) {
+            const old = JSON.stringify(product);
+            product.name = row[0];
+            product.category = row[1];
+            product.icon = product.icon || row[3];
+            if (row[2] > 0) { product.price = row[2]; product.active = true; }
+            else {
+              product.unit = row[5] || "kg";
+              if (!(Number(product.price) > 0)) { product.price = 0; product.active = false; }
+            }
+            if (product.cost == null) product.cost = 0;
+            if (product.stock == null) product.stock = 0;
+            if (JSON.stringify(product) !== old) { updated++; changed = true; }
+          } else {
+            const created = { id:id, name:row[0], category:row[1], price:row[2], cost:0, stock:0, icon:row[3], barcode:"", active:row[4] };
+            if (row[5]) created.unit = row[5];
+            state.products.push(created);
+            added++; changed = true;
+          }
+        });
+        if (changed) {
+          window.CC_REPLACE_POS_DATA(state);
+          localStorage.setItem("cc_demo_data", JSON.stringify(state));
+          window.CC_PERSIST_POS_DATA(state);
+        }
+        localStorage.setItem(IMPORT_KEY, JSON.stringify({ completed_at:new Date().toISOString(), added:added, updated:updated, total:state.products.length }));
+        console.info("Khaymat Al Amir menu import:", { added:added, updated:updated, total:state.products.length });
+      } catch (error) {
+        console.warn("Khaymat menu import deferred:", error);
+      }
+    }, 500);
+  });
+})();
+</script>
+
 <script>
 (function(){
   function showUpdatePrompt(registration) {
