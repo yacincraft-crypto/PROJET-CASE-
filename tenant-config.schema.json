@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cafe-pos/tenant-config.schema.json",
+  "title": "Cafe POS tenant configuration",
+  "type": "object",
+  "required": [
+    "tenant",
+    "branding",
+    "locale",
+    "venue",
+    "features",
+    "licensing"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "tenant": {
+      "type": "object",
+      "required": [
+        "id",
+        "displayName",
+        "slug"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "legalName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{2,50}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "branding": {
+      "type": "object",
+      "required": [
+        "productName",
+        "primaryColor",
+        "accentColor"
+      ],
+      "properties": {
+        "productName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "logoPath": {
+          "type": "string"
+        },
+        "primaryColor": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "accentColor": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "supportEmail": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "logoText": {
+          "type": "string",
+          "maxLength": 8
+        }
+      },
+      "additionalProperties": false
+    },
+    "locale": {
+      "type": "object",
+      "required": [
+        "defaultLanguage",
+        "enabledLanguages",
+        "currency",
+        "timezone"
+      ],
+      "properties": {
+        "defaultLanguage": {
+          "enum": [
+            "fr",
+            "ar",
+            "en"
+          ]
+        },
+        "enabledLanguages": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "fr",
+              "ar",
+              "en"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 3
+        },
+        "currencySymbol": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "dateFormat": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "venue": {
+      "type": "object",
+      "required": [
+        "venueType",
+        "floors",
+        "serviceModes"
+      ],
+      "properties": {
+        "venueType": {
+          "enum": [
+            "cafe",
+            "restaurant",
+            "bakery",
+            "snack",
+            "other"
+          ]
+        },
+        "floors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "tables"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "tables": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 500
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "serviceModes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "dine_in",
+              "takeaway",
+              "delivery"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "tableService": {
+          "type": "boolean"
+        },
+        "kitchenTickets": {
+          "type": "boolean"
+        },
+        "inventory": {
+          "type": "boolean"
+        },
+        "expenses": {
+          "type": "boolean"
+        },
+        "reports": {
+          "type": "boolean"
+        },
+        "customerDisplay": {
+          "type": "boolean"
+        },
+        "multiDevice": {
+          "type": "boolean"
+        },
+        "cloudSync": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "licensing": {
+      "type": "object",
+      "required": [
+        "licenseId",
+        "plan",
+        "maxDevices",
+        "offlineGraceDays"
+      ],
+      "properties": {
+        "licenseId": {
+          "type": "string"
+        },
+        "plan": {
+          "enum": [
+            "evaluation",
+            "starter",
+            "pro",
+            "enterprise"
+          ]
+        },
+        "expiresAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "maxDevices": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "offlineGraceDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 90
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,39 @@
+name: Deploy Café Comptoir web to Cloudflare Pages
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'tenant-config.js'
+      - 'supabase-client-config.js'
+      - 'account-auth.js'
+      - 'shared-pos-sync.js'
+      - 'manifest.webmanifest'
+      - 'service-worker.js'
+      - 'icons/**'
+      - 'themes/**'
+      - '.github/workflows/deploy-web.yml'
+permissions:
+  contents: read
+jobs:
+  deploy:
+    name: Publish web app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Cloudflare deployment secret
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN repository secret before web deployments can run."
+            exit 1
+          fi
+      - name: Deploy static web app
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: e484d34ddbbdfbd31431e41a4d1eae29
+          command: pages deploy . --project-name=cafe-comptoir-pos --branch=main

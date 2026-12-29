@@ -1,84 +1,76 @@
-name: Build Cafe Comptoir Installers
+name: Café Comptoir Windows auto-update release
 on:
   workflow_dispatch:
   push:
     branches:
       - main
 permissions:
-  contents: read
+  contents: write
 jobs:
-  android:
-    name: Build Android APK
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: Install dependencies
-        run: npm install
-      - name: Build Android project
-        run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          mkdir -p shared
-          cp index.html shared/index.html
-          npx cap add android
-          npx cap sync android
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: cafe-comptoir-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-  arch:
-    name: Build Arch Linux package
-    runs-on: ubuntu-latest
-    container: archlinux:latest
-    steps:
-      - name: Install build tools
-        run: pacman -Sy --noconfirm base-devel python zstd nodejs npm libxcrypt-compat
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Build package
-        run: bash build-arch.sh
-      - name: Upload package
-        uses: actions/upload-artifact@v4
-        with:
-          name: cafe-comptoir-arch
-          path: release/*.pacman
   windows:
-    name: Build Windows EXE installer
+    name: Build Windows portable and installer with shared Supabase login
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Prepare application layout
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read release version
+        id: meta
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Prepare Windows application and shared account files
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force desktop, shared, server | Out-Null
           Copy-Item main.cjs desktop/main.cjs
           Copy-Item index.html shared/index.html
+          Copy-Item tenant-config.js shared/tenant-config.js
+          Copy-Item supabase-client-config.js shared/supabase-client-config.js
+          Copy-Item account-auth.js shared/account-auth.js
+          Copy-Item shared-pos-sync.js shared/shared-pos-sync.js
+          Copy-Item themes shared/themes -Recurse -Force
+          if (Test-Path icons) { Copy-Item icons shared/icons -Recurse -Force }
           Copy-Item server.py server/server.py
+      - name: Bundle the local Python backend for Windows
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pyinstaller
+          python -m PyInstaller --onefile --name CafeComptoirBackend --distpath server server/server.py
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Build Windows installer
-        run: npx electron-builder --win nsis --publish never
-      - name: Upload Windows installer
-        uses: actions/upload-artifact@v4
+      - name: Build Windows installer and portable EXE
+        run: npx electron-builder --win nsis portable --publish never
+      - uses: actions/upload-artifact@v4
         with:
-          name: cafe-comptoir-windows-exe
-          path: release/*.exe
+          name: cafe-comptoir-windows-${{ steps.meta.outputs.version }}
+          path: release/*
           if-no-files-found: error
+  publish:
+    name: Publish Windows-only GitHub release
+    needs: [windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cafe-comptoir-windows-${{ needs.windows.outputs.version }}
+          path: release/windows
+      - name: Publish Windows release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.windows.outputs.version }}
+          name: Café Comptoir v${{ needs.windows.outputs.version }}
+          prerelease: false
+          make_latest: true
+          generate_release_notes: true
+          files: |
+            release/windows/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

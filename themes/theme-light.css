@@ -1,0 +1,19 @@
+/* Café Comptoir — Light theme. Presentation only; no POS logic. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg:#f4f6f2; --panel:#ffffff; --ink:#17251f; --muted:#78847c;
+  --line:#e5eae4; --green2:#e8f3ed; --shadow:0 8px 28px #1b30200c;
+  --green:#1d694c; --gold:#d9a441;
+}
+html[data-theme="light"] .side{background:#17251f;color:#eaf1eb}
+html[data-theme="light"] .top{background:#ffffffd9}
+html[data-theme="light"] .btn,
+html[data-theme="light"] .quick button,
+html[data-theme="light"] .product,
+html[data-theme="light"] .tabletile,
+html[data-theme="light"] .field,
+html[data-theme="light"] .formfield input,
+html[data-theme="light"] .formfield select,
+html[data-theme="light"] .formfield textarea{background:#fff;color:var(--ink)}
+html[data-theme="light"] .modal{background:#fff;color:var(--ink)}
+html[data-theme="light"] .receipt{background:#fbfbf8;color:#17251f}

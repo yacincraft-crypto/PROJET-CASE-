@@ -1,0 +1,2 @@
+alter function public.create_business_for_current_user(text, text, text, text) set schema private;
+revoke all on function private.create_business_for_current_user(text, text, text, text) from public, anon, authenticated;

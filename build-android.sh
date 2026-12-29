@@ -7,6 +7,9 @@ command -v java >/dev/null || { echo 'JDK is required' >&2; exit 1; }
 [ -n "$ANDROID_HOME" ] || { echo 'Set ANDROID_HOME or ANDROID_SDK_ROOT to your Android SDK directory' >&2; exit 1; }
 cd "$(dirname "$0")/.."
 npm install --no-audit --no-fund
+mkdir -p shared
+cp index.html shared/index.html
+cp tenant-config.js shared/tenant-config.js
 if [ ! -d android ]; then npx cap add android; fi
 npx cap sync android
 cd android

@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Café Comptoir — POS",
+  "short_name": "Café Comptoir",
+  "description": "Point de vente, commandes, tables et cuisine.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f4f6f2",
+  "theme_color": "#17251f",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

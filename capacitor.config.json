@@ -2,6 +2,10 @@
   "appId": "dz.cafecomptoir.pos",
   "appName": "Café Comptoir",
   "webDir": "shared",
-  "server": { "cleartext": true },
-  "android": { "allowMixedContent": true }
+  "server": {
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
 }

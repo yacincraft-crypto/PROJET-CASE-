@@ -1,0 +1,33 @@
+/* Café Comptoir — Dark theme. CSS-only skin; app behaviour and stored POS data are unchanged. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#101714; --panel:#19231e; --ink:#edf4ef; --muted:#a2b1a8;
+  --line:#304038; --green2:#243d31; --shadow:0 8px 28px #0005;
+  --green:#318663; --gold:#e0b653; --red:#ef8178;
+}
+html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
+html[data-theme="dark"] .side{background:#0b100d;color:#edf4ef}
+html[data-theme="dark"] .brand small,html[data-theme="dark"] .sidefoot{color:#9eaea4}
+html[data-theme="dark"] .nav button{color:#c5d1ca}
+html[data-theme="dark"] .nav button:hover,html[data-theme="dark"] .nav button.active{background:#263d31;color:#fff}
+html[data-theme="dark"] .top{background:#19231eeF;border-color:var(--line)}
+html[data-theme="dark"] .card,html[data-theme="dark"] .modal{background:var(--panel);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .btn,html[data-theme="dark"] .quick button,
+html[data-theme="dark"] .product,html[data-theme="dark"] .tabletile,
+html[data-theme="dark"] .field,html[data-theme="dark"] .formfield input,
+html[data-theme="dark"] .formfield select,html[data-theme="dark"] .formfield textarea{background:#202d26;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+html[data-theme="dark"] .btn.gold{background:var(--gold);border-color:var(--gold);color:#17251f}
+html[data-theme="dark"] td{border-color:#29372f}
+html[data-theme="dark"] .tag{background:#263d31;color:#a9e0c0}
+html[data-theme="dark"] .tag.red{background:#482a28;color:#ffb2aa}
+html[data-theme="dark"] .tag.gold{background:#44391f;color:#f2d38a}
+html[data-theme="dark"] .pill{background:#263d31;color:#a9e0c0}
+html[data-theme="dark"] .avatar{background:#34483c;color:#fff}
+html[data-theme="dark"] .product .picon,html[data-theme="dark"] .stat-icon{background:#263d31}
+html[data-theme="dark"] .bar{background:#304038}
+html[data-theme="dark"] .tabletile.busy{background:#3c3423}
+html[data-theme="dark"] .tabletile.reserved{background:#3d2928}
+html[data-theme="dark"] .receipt{background:#111a15;color:#edf4ef;border-color:#607066}
+html[data-theme="dark"] .notice{background:#39311f;border-color:#5c4c2c;color:#f0d99e}
+html[data-theme="dark"] .close{background:#2b3931;color:#fff}
