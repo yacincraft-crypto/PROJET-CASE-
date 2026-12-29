@@ -3,13 +3,15 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - windows-ui-parity-fix
+      - main
 permissions:
   contents: write
 jobs:
   windows:
     name: Build Windows portable and installer with shared Supabase login
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,6 +20,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Read release version
+        id: meta
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          "version=$version" >> $env:GITHUB_OUTPUT
       - name: Prepare Windows application and shared account files
         shell: pwsh
         run: |
@@ -42,7 +50,7 @@ jobs:
         run: npx electron-builder --win nsis portable --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: cafe-comptoir-windows-3.2.1
+          name: cafe-comptoir-windows-${{ steps.meta.outputs.version }}
           path: release/*
           if-no-files-found: error
   publish:
@@ -52,13 +60,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: cafe-comptoir-windows-3.2.1
+          name: cafe-comptoir-windows-${{ steps.meta.outputs.version }}
           path: release/windows
       - name: Publish Windows release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.2.1
-          name: Café Comptoir 3.2.1 — Khaymat menu import
+          tag_name: v${{ needs.windows.outputs.version }}
+          name: Café Comptoir v${{ needs.windows.outputs.version }}
           prerelease: false
           make_latest: true
           generate_release_notes: true
