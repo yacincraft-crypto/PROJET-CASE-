@@ -1,6 +1,6 @@
 {
   "name": "cafe-comptoir",
-  "version": "3.0.9",
+  "version": "3.1.0",
   "private": true,
   "description": "Café Comptoir cross-platform restaurant POS",
   "author": {
@@ -23,7 +23,8 @@
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
     "electron": "^37.2.6",
-    "electron-builder": "^26.0.12"
+    "electron-builder": "^26.0.12",
+    "electron-updater": "^6.6.2"
   },
   "build": {
     "appId": "dz.cafecomptoir.pos",
@@ -56,6 +57,14 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "yacincraft-crypto",
+        "repo": "PROJET-CASE-",
+        "releaseType": "prerelease"
+      }
+    ]
   }
 }
