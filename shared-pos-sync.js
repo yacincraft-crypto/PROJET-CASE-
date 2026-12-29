@@ -14,6 +14,54 @@ let lastRemoteVersion = 0;
 let pendingKey = null;
 let conflictKey = null;
 let conflictPayload = null;
+let knownOrderIds = new Set();
+let orderAudioContext = null;
+let orderAudioUnlocked = false;
+
+function unlockOrderAudio() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!orderAudioContext) orderAudioContext = new AudioContextClass();
+    if (orderAudioContext.state === "suspended") orderAudioContext.resume();
+    orderAudioUnlocked = true;
+  } catch (_) { /* Audio is optional; never interrupt order handling. */ }
+}
+function playIncomingOrderChime() {
+  if (!orderAudioUnlocked || !orderAudioContext) return;
+  try {
+    if (orderAudioContext.state === "suspended") orderAudioContext.resume();
+    const now = orderAudioContext.currentTime;
+    [880, 1174.66].forEach((frequency, index) => {
+      const oscillator = orderAudioContext.createOscillator();
+      const gain = orderAudioContext.createGain();
+      const startAt = now + index * 0.105;
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, startAt);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(0.16, startAt + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.19);
+      oscillator.connect(gain);
+      gain.connect(orderAudioContext.destination);
+      oscillator.start(startAt);
+      oscillator.stop(startAt + 0.2);
+    });
+  } catch (_) { /* Keep POS functional if audio output is unavailable. */ }
+}
+function rememberExistingOrders(payload) {
+  knownOrderIds = new Set((Array.isArray(payload?.orders) ? payload.orders : []).map(order => String(order.id)));
+}
+function notifyForNewOrders(payload) {
+  const orders = Array.isArray(payload?.orders) ? payload.orders : [];
+  const incoming = orders.filter(order => !knownOrderIds.has(String(order.id)));
+  orders.forEach(order => knownOrderIds.add(String(order.id)));
+  if (incoming.length) {
+    playIncomingOrderChime();
+    status(incoming.length === 1 ? "🔔 Nouvelle commande reçue" : "🔔 " + incoming.length + " nouvelles commandes reçues");
+  }
+}
+document.addEventListener("pointerdown", unlockOrderAudio, { passive: true });
+document.addEventListener("keydown", unlockOrderAudio);
 
 function status(message) {
   let node = document.getElementById("cc-sync-status");
@@ -134,6 +182,7 @@ async function pollRemote() {
   if (data?.payload && version > lastRemoteVersion) {
     lastRemoteVersion = version;
     lastRemoteAt = Date.parse(data.updated_at || "") || Date.now();
+    notifyForNewOrders(data.payload);
     window.CC_REPLACE_POS_DATA(data.payload);
     localStorage.setItem("cc_demo_data", JSON.stringify(data.payload));
     status("☁ Mise à jour reçue");
@@ -200,6 +249,7 @@ async function start(account) {
   status("Connexion aux données du café…");
   try {
     await loadRemote();
+    try { rememberExistingOrders(JSON.parse(localStorage.getItem("cc_demo_data") || "null")); } catch (_) { rememberExistingOrders(null); }
     if (pollTimer) clearInterval(pollTimer);
     if (pendingPayload && navigator.onLine) setTimeout(flush, 250);
     pollTimer = setInterval(pollRemote, 2500);
