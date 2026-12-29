@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - windows-cloud-login
+      - windows-ui-parity-fix
 permissions:
   contents: write
 jobs:
@@ -42,7 +42,7 @@ jobs:
         run: npx electron-builder --win nsis portable --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: cafe-comptoir-windows-3.0.6
+          name: cafe-comptoir-windows-3.0.7
           path: release/*.exe
           if-no-files-found: error
   publish:
@@ -52,13 +52,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: cafe-comptoir-windows-3.0.6
+          name: cafe-comptoir-windows-3.0.7
           path: release/windows
       - name: Publish Windows release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.0.6
-          name: Café Comptoir 3.0.6 — Shared accounts and safe local-data import
+          tag_name: v3.0.7
+          name: Café Comptoir 3.0.7 — Windows interface and rendering fixes
           prerelease: true
           make_latest: false
           generate_release_notes: true
