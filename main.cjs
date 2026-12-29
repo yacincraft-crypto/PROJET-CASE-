@@ -29,11 +29,34 @@ function startBackend() {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1440, height: 920, minWidth: 1024, minHeight: 700,
-    title: 'Café Comptoir', autoHideMenuBar: true,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
+    width: 1440,
+    height: 920,
+    minWidth: 1024,
+    minHeight: 700,
+    show: false,
+    backgroundColor: '#f4f6f2',
+    title: 'Café Comptoir',
+    autoHideMenuBar: true,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      backgroundThrottling: false
+    }
   });
-  win.loadFile(path.join(__dirname, '..', 'shared', 'index.html'));
+
+  win.once('ready-to-show', () => {
+    if (win && !win.isDestroyed()) win.show();
+  });
+
+  win.webContents.on('render-process-gone', (_event, details) => {
+    console.error('Café Comptoir renderer stopped:', details.reason, details.exitCode);
+  });
+
+  win.loadFile(path.join(__dirname, '..', 'shared', 'index.html')).catch(error => {
+    console.error('Café Comptoir interface failed to load:', error);
+  });
+
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://')) shell.openExternal(url);
     return { action: 'deny' };
