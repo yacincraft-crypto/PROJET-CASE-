@@ -4,11 +4,33 @@
 
 Turn the current Café Comptoir prototype into a configurable point-of-sale product that can be installed and licensed separately for many independent cafés, coffee shops, bakeries and small restaurants. Each customer must have its own name, logo, currency, language, menu, tables, staff, devices and data.
 
-## Honest current status
+## Current implementation status (2026-12-30)
 
-This repository is **not yet a commercial multi-customer POS**. The current UI is a single-customer prototype that stores its data in browser `localStorage`. The local Python SQLite API is a separate prototype and is not yet the source of truth for the UI. The Cloudflare Worker is only a health-check foundation; no tenant database or authentication is connected. Do not sell the current build as a secure multi-device production system.
+The current application has moved beyond the original single-device prototype. The repository and connected Supabase project now include:
 
-The example configuration in `tenant.config.example.json` and schema in `tenant-config.schema.json` define the intended per-café settings. The application now loads `tenant-config.js` for default branding and locale settings, and the Settings page can save a local establishment name, logo symbol and currency override. This is a first white-label step only: the override is stored in that device's `localStorage`, is not centrally managed, and does not provide tenant isolation or secure multi-device settings.
+- Supabase email/password accounts, business workspaces and tenant-scoped staff memberships.
+- Database row-level security and role-scoped access for owners, managers, cashiers, waiters and kitchen staff.
+- Shared cloud POS state with version checks, queued offline changes and a local conflict-export fallback.
+- Device registration and server-side subscription/device-limit checks.
+- Reseller controls for business status, plan, device limits and registered terminals.
+- Worker invitations, worker listing and activation/deactivation.
+- Tenant-scoped product image storage; owners and managers can upload product photos shared by the web and Windows clients.
+- Windows installer and portable builds, GitHub releases and in-app update checks; a Cloudflare Pages web/PWA deployment.
+
+These are implemented foundations, not a certification that every workflow is production-ready.
+
+### Release blockers and validation still required
+
+- End-to-end tests with separate owner, manager, cashier, waiter and kitchen accounts on multiple physical devices.
+- Concurrent order-entry and conflict-recovery tests under real network interruptions.
+- A verified automated Cloudflare deployment credential for GitHub Actions; web deployments currently require a manual publish until that is configured.
+- Backup/restore drills, operational monitoring and a documented customer support process.
+- Hardware qualification for each target receipt/kitchen printer and cash-drawer model. Current printing uses browser/Electron print dialogs, not a certified direct ESC/POS integration.
+- A normalized transaction/audit model and a tested LAN/offline mode. Current offline queuing is per device; it is not a shared local-LAN server.
+- Customer-specific setup for floors, tables, tax/receipt rules, and legal invoice requirements.
+- Payment collection, subscription invoicing and a clear reseller/customer contract if subscriptions will be sold.
+
+Do not advertise untested integrations or promise uninterrupted offline multi-device operation. Run the release checklist with each pilot customer before taking payment for a production deployment.
 
 ## Commercial product model
 

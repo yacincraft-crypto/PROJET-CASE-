@@ -47,7 +47,7 @@ Deno.serve(async (req: Request) => {
     try {
       const { error: memberError } = await admin.from("business_memberships").insert({ business_id: business.id, user_id: user.id, role: "owner", active: true });
       if (memberError) throw memberError;
-      const { error: subscriptionError } = await admin.from("subscriptions").insert({ business_id: business.id, plan: "starter", status: "trial", device_limit: 2 });
+      const { error: subscriptionError } = await admin.from("subscriptions").insert({ business_id: business.id, plan: "starter", status: "trial", device_limit: 3 });
       if (subscriptionError) throw subscriptionError;
     } catch (error) {
       await admin.from("businesses").delete().eq("id", business.id);

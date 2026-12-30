@@ -89,7 +89,24 @@ function createWindow() {
     console.error('Café Comptoir interface failed to load:', error);
   });
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https://')) shell.openExternal(url);
+    // Internal blank windows are used for receipt printing and the customer display.
+    // Keep their renderer sandboxed; send external HTTPS links to the system browser.
+    if (url === 'about:blank' || url === '') {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          autoHideMenuBar: true,
+          webPreferences: {
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: true
+          }
+        }
+      };
+    }
+    if (url.startsWith('https://')) {
+      shell.openExternal(url).catch(error => console.warn('Could not open external link:', error.message));
+    }
     return { action: 'deny' };
   });
   win.on('closed', () => { win = null; });
