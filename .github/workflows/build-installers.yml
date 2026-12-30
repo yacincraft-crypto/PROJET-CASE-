@@ -1,4 +1,7 @@
 name: Café Comptoir Windows auto-update release
+concurrency:
+  group: cafe-comptoir-windows-release
+  cancel-in-progress: true
 on:
   workflow_dispatch:
   push:
